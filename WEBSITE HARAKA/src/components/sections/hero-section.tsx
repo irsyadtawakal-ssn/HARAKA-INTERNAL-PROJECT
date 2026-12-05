@@ -27,7 +27,7 @@ export function HeroSection() {
   return (
     <section
       id="hero"
-      className="bg-navy relative flex min-h-[90vh] items-center overflow-hidden pt-16"
+      className="relative flex min-h-[90vh] items-center overflow-hidden bg-[#101827] pt-16"
     >
       {/* Background Image — positioned on the right */}
       <div
@@ -37,9 +37,9 @@ export function HeroSection() {
         }}
       />
 
-      {/* Directional Overlay */}
-      <div className="from-navy via-navy/95 to-navy/40 absolute inset-0 bg-gradient-to-r" />
-      <div className="from-navy/80 to-navy/40 absolute inset-0 bg-gradient-to-t via-transparent" />
+      {/* Directional Overlay — original dark slate/black */}
+      <div className="from-[#101827] via-[#101827]/95 to-[#101827]/40 absolute inset-0 bg-gradient-to-r" />
+      <div className="from-[#101827]/80 to-[#101827]/40 absolute inset-0 bg-gradient-to-t via-transparent" />
 
       {/* Content */}
       <div className="container-default relative z-10 py-24 md:py-32 lg:py-36">
@@ -50,10 +50,10 @@ export function HeroSection() {
             initial="hidden"
             animate="visible"
             custom={0}
-            className="bg-gold-warm/15 border-gold-warm/30 mb-6 inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5"
+            className="mb-6 inline-flex items-center gap-2 rounded-full border border-[#ddbb83]/30 bg-[#ddbb83]/15 px-3.5 py-1.5"
           >
-            <span className="bg-gold-warm h-1.5 w-1.5 rounded-full" />
-            <span className="text-gold-warm font-sans text-xs font-bold tracking-wider uppercase">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#ddbb83]" />
+            <span className="font-sans text-xs font-bold tracking-wider text-[#ddbb83] uppercase">
               Pabrik Maklon Kosmetik • CPKB & BPOM
             </span>
           </motion.div>
@@ -67,7 +67,7 @@ export function HeroSection() {
             className="text-cream-50 mb-6 font-sans text-3xl leading-[1.2] font-extrabold tracking-tight sm:text-4xl md:text-5xl lg:text-6xl"
           >
             Bangun Brand Kosmetikmu. <br className="hidden sm:inline" />
-            <span className="text-gold-warm">Kami Urus Selebihnya.</span>
+            <span className="text-[#ddbb83]">Kami Urus Selebihnya.</span>
           </motion.h1>
 
           {/* Supporting Text */}
