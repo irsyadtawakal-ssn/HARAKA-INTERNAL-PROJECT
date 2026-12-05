@@ -15,9 +15,9 @@ export function Logo({ className, variant = "default", size = "md" }: LogoProps)
   }
 
   const colorClasses = {
-    default: "text-charcoal-dark",
-    white: "text-cream-base",
-    dark: "text-charcoal-dark",
+    default: "text-ink-900",
+    white: "text-cream-50",
+    dark: "text-ink-900",
   }
 
   return (

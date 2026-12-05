@@ -1,11 +1,13 @@
 import { HeroSection } from "@/components/sections/hero-section"
 import { TrustStrip } from "@/components/sections/trust-strip"
 import { IntroSection } from "@/components/sections/intro-section"
+import { FactoryGallerySection } from "@/components/sections/factory-gallery-section"
 import { ProductCategoriesSection } from "@/components/sections/product-categories-section"
 import { CapabilitiesSection } from "@/components/sections/capabilities-section"
 import { LegalitasSection } from "@/components/sections/legalitas-section"
 import { WhyHarakaSection } from "@/components/sections/why-haraka-section"
 import { PortfolioSection } from "@/components/sections/portfolio-section"
+import { MaklonCalculatorSection } from "@/components/sections/maklon-calculator-section"
 import { ProcessSection } from "@/components/sections/process-section"
 import { FAQSection } from "@/components/sections/faq-section"
 import { CTABand } from "@/components/sections/cta-band"
@@ -18,11 +20,13 @@ export default function HomePage() {
       <HeroSection />
       <TrustStrip />
       <IntroSection />
+      <FactoryGallerySection />
       <ProductCategoriesSection />
       <CapabilitiesSection />
       <LegalitasSection />
       <WhyHarakaSection />
       <PortfolioSection />
+      <MaklonCalculatorSection />
       <ProcessSection />
       <FAQSection />
       <CTABand

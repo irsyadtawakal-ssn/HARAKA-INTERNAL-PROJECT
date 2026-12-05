@@ -10,9 +10,10 @@ import { trackWhatsAppClick } from "@/lib/facebook-pixel"
 
 const navLinks = [
   { label: "Tentang", href: "/#tentang" },
+  { label: "Fasilitas", href: "/#fasilitas" },
   { label: "Produk", href: "/#produk" },
   { label: "Layanan", href: "/#layanan" },
-  { label: "Mengapa Kami", href: "/#mengapa" },
+  { label: "Simulasi", href: "/#simulasi" },
   { label: "Proses", href: "/#prosedur" },
   { label: "Kontak", href: "/#kontak" },
 ]

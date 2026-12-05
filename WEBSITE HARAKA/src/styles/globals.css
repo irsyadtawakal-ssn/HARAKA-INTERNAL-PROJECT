@@ -11,39 +11,39 @@
      COLOR TOKENS — Brand Palette
      ────────────────────────────────────────────────────────────── */
 
-  /* Primary Navy */
-  --color-navy: #101827;
-  --color-navy-soft: #182235;
+  /* Primary Botanical Forest Green */
+  --color-navy: #0e332a;
+  --color-navy-soft: #154539;
 
   /* Cream & Surfaces */
-  --color-cream: #f7f3ea;
+  --color-cream: #f6f4ec;
   --color-cream-50: #ffffff;
-  --color-cream-100: #faf8f3;
-  --color-cream-200: #f2eee5;
+  --color-cream-100: #f9f8f3;
+  --color-cream-200: #ecece4;
 
   /* Text Hierarchy */
-  --color-ink-900: #26344a;
-  --color-ink-700: #3d4f66;
-  --color-ink-500: #667085;
-  --color-ink-300: #c9cdd5;
-  --color-ink-100: #f1f0ed;
+  --color-ink-900: #112922;
+  --color-ink-700: #355249;
+  --color-ink-500: #5c756c;
+  --color-ink-300: #cde0d8;
+  --color-ink-100: #e3ebe7;
 
   /* Legacy aliases (for dark section usage) */
-  --color-charcoal: #101827;
-  --color-bone: #e7e3db;
+  --color-charcoal: #0e332a;
+  --color-bone: #d4e0da;
 
-  /* Warm Gold Accent */
-  --color-gold-warm: #ddbb83;
-  --color-gold-deep: #b8904d;
-  --color-gold-pale: #f5edd8;
+  /* Warm Champagne Gold & Deep Emerald Accent */
+  --color-gold-warm: #d4b475;
+  --color-gold-deep: #0f5a4c;
+  --color-gold-pale: #e8f2ee;
 
   /* Border */
-  --color-border: #e7e3db;
+  --color-border: #dce6e1;
 
   /* Functional */
   --color-white: #ffffff;
   --color-error: #c0392b;
-  --color-success: #2d6a4f;
+  --color-success: #0f5a4c;
   --color-warning: #9a6700;
 
   /* ──────────────────────────────────────────────────────────────
@@ -171,6 +171,15 @@
     line-height: var(--line-height-snug);
     margin: 0;
   }
+
+  p {
+    margin-bottom: var(--spacing-4);
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
 }
 
 /* Display (hero headlines) */
@@ -271,15 +280,6 @@
   text-transform: uppercase;
   letter-spacing: var(--tracking-wider);
   line-height: var(--line-height-normal);
-}
-
-p {
-  margin-bottom: var(--spacing-4);
-}
-
-a {
-  color: inherit;
-  text-decoration: none;
 }
 
 /* ================================================================
@@ -790,6 +790,15 @@ a {
   }
 }
 
+@keyframes marquee-reverse {
+  0% {
+    transform: translateX(-50%);
+  }
+  100% {
+    transform: translateX(0%);
+  }
+}
+
 .animate-marquee {
   display: flex;
   width: max-content;
@@ -802,9 +811,69 @@ a {
   animation: marquee 45s linear infinite;
 }
 
+.animate-marquee-reverse {
+  display: flex;
+  width: max-content;
+  animation: marquee-reverse 50s linear infinite;
+}
+
 .animate-marquee:hover,
-.animate-marquee-slow:hover {
+.animate-marquee-slow:hover,
+.animate-marquee-reverse:hover {
   animation-play-state: paused;
+}
+
+/* Custom Range Slider — Haraka Botanical Green & Gold */
+.simulasi-range {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 44px;
+  background: transparent;
+  cursor: pointer;
+  accent-color: var(--color-gold-deep);
+}
+
+.simulasi-range::-webkit-slider-runnable-track {
+  height: 8px;
+  border-radius: 9999px;
+  background: var(--color-cream-200);
+  border: 1px solid var(--color-border);
+}
+
+.simulasi-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 9999px;
+  background: var(--color-navy);
+  border: 3px solid var(--color-gold-warm);
+  margin-top: -8px;
+  box-shadow: 0 2px 8px rgba(14, 51, 42, 0.25);
+  transition: transform var(--ease-fast), background-color var(--ease-fast);
+}
+
+.simulasi-range::-webkit-slider-thumb:hover {
+  transform: scale(1.1);
+  background: var(--color-gold-deep);
+}
+
+.simulasi-range::-moz-range-track {
+  height: 8px;
+  border-radius: 9999px;
+  background: var(--color-cream-200);
+  border: 1px solid var(--color-border);
+}
+
+.simulasi-range::-moz-range-thumb {
+  width: 22px;
+  height: 22px;
+  border-radius: 9999px;
+  background: var(--color-navy);
+  border: 3px solid var(--color-gold-warm);
+  box-shadow: 0 2px 8px rgba(14, 51, 42, 0.25);
+  transition: transform var(--ease-fast), background-color var(--ease-fast);
 }
 
 @keyframes pulse-ring {
