@@ -1,18 +1,28 @@
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import { ActionForm, SubmitButton } from "@/components/admin/forms"
-import { Badge, PageHeader, btn, btnGhost, card, date, input } from "@/components/admin/ui"
+import { Badge, PageHeader, Pagination, btn, btnGhost, card, date, input } from "@/components/admin/ui"
 import { rupiah } from "@/lib/club"
 import { MEMBER_STATUSES } from "@/lib/permissions"
 import { requireAdmin } from "@/lib/server/admin-auth"
-import { memberDetail } from "@/lib/server/admin-data"
+import { listParams, memberDetail } from "@/lib/server/admin-data"
 import { resetMemberPasswordAction, updateMemberAction } from "../../../actions"
 
-export default async function MemberPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function MemberPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>
+  searchParams: Promise<Record<string, string | string[] | undefined>>
+}) {
   const admin = await requireAdmin("members.view")
   const { id } = await params
   if (!/^\d{1,9}$/.test(id)) notFound()
-  const data = await memberDetail(Number(id))
+  const search = await searchParams
+  const orderPage = listParams({ page: search.pesanan }).page
+  const activityPage = listParams({ page: search.aktivitas }).page
+  const path = `/admin/members/${id}`
+  const data = await memberDetail(Number(id), orderPage, activityPage)
   if (!data) notFound()
   const { member, orders, activities } = data
 
@@ -89,7 +99,7 @@ export default async function MemberPage({ params }: { params: Promise<{ id: str
         )}
       </div>
 
-      {admin.permissions.has("orders.view") && orders.length > 0 && (
+      {admin.permissions.has("orders.view") && (orders.length > 0 || orderPage > 1) && (
         <div className={`${card} mt-3 p-5 font-sans text-sm`}>
           <h2 className="text-ink-900 mb-2 text-base font-extrabold">Pesanan sampel</h2>
           <ul className="divide-border divide-y">
@@ -102,6 +112,14 @@ export default async function MemberPage({ params }: { params: Promise<{ id: str
               </li>
             ))}
           </ul>
+          <Pagination
+            path={path}
+            params={{ page: orderPage }}
+            total={orders[0]?.all_rows ?? 0}
+            pageKey="pesanan"
+            keep={activityPage > 1 ? { aktivitas: String(activityPage) } : {}}
+            sizes={false}
+          />
         </div>
       )}
 
@@ -117,6 +135,14 @@ export default async function MemberPage({ params }: { params: Promise<{ id: str
             </li>
           ))}
         </ul>
+        <Pagination
+          path={path}
+          params={{ page: activityPage }}
+          total={activities[0]?.all_rows ?? 0}
+          pageKey="aktivitas"
+          keep={orderPage > 1 ? { pesanan: String(orderPage) } : {}}
+          sizes={false}
+        />
       </div>
     </>
   )

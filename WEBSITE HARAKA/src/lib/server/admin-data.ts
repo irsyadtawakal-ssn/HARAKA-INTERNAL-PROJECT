@@ -2,8 +2,9 @@ import { REQUEST_KINDS } from "@/lib/permissions"
 import { db, likeTerm } from "./db"
 
 export const PAGE_SIZE = 20
+export const PAGE_SIZES = [20, 50, 100]
 
-export type ListParams = { page: number; q: string; filter: string }
+export type ListParams = { page: number; q: string; filter: string; size: number }
 
 type Search = Record<string, string | string[] | undefined>
 
@@ -18,10 +19,11 @@ export function listParams(search: Search, filters: readonly string[] = []): Lis
     page: page > 0 && page <= 100_000 ? page : 1,
     q: one("q").replace(/\0/g, "").trim().slice(0, 60),
     filter: filters.includes(one("filter")) ? one("filter") : "",
+    size: PAGE_SIZES.includes(Number(one("size"))) ? Number(one("size")) : PAGE_SIZE,
   }
 }
 
-const offset = (page: number) => (page - 1) * PAGE_SIZE
+const offset = (page: number, size = PAGE_SIZE) => (page - 1) * size
 const total = (rows: readonly { total?: number }[]) => rows[0]?.total ?? 0
 
 export type MemberRow = {
@@ -37,7 +39,7 @@ export type MemberRow = {
   total: number
 }
 
-export async function listMembers({ page, q, filter }: ListParams) {
+export async function listMembers({ page, q, filter, size }: ListParams) {
   const sql = db()
   const term = likeTerm(q)
   const rows = await sql<MemberRow[]>`
@@ -47,7 +49,7 @@ export async function listMembers({ page, q, filter }: ListParams) {
     ${q ? sql`AND (nama ILIKE ${term} OR email ILIKE ${term} OR wa ILIKE ${term} OR kota ILIKE ${term})` : sql``}
     ${filter ? sql`AND follow_up = ${filter}` : sql``}
     ORDER BY created_at DESC, id DESC
-    LIMIT ${PAGE_SIZE} OFFSET ${offset(page)}`
+    LIMIT ${size} OFFSET ${offset(page, size)}`
   return { rows, total: total(rows) }
 }
 
@@ -57,7 +59,7 @@ export function exportMembers() {
     FROM members ORDER BY created_at DESC, id DESC LIMIT 20000`
 }
 
-export async function memberDetail(memberId: number) {
+export async function memberDetail(memberId: number, orderPage = 1, activityPage = 1) {
   const sql = db()
   const [member] = await sql`
     SELECT id, nama, email, wa, kota, produk, budget, status, sumber, konten, ref, follow_up, cs_note,
@@ -65,10 +67,12 @@ export async function memberDetail(memberId: number) {
     FROM members WHERE id = ${memberId}`
   if (!member) return null
   const [orders, activities] = await Promise.all([
-    sql`SELECT id, kode, items, total, status, created_at FROM sample_orders
-        WHERE member_id = ${memberId} ORDER BY created_at DESC LIMIT 20`,
-    sql`SELECT id, jenis, detail, status, created_at FROM activities
-        WHERE member_id = ${memberId} ORDER BY created_at DESC LIMIT 30`,
+    sql`SELECT id, kode, items, total, status, created_at, count(*) OVER()::int AS all_rows
+        FROM sample_orders WHERE member_id = ${memberId}
+        ORDER BY created_at DESC, id DESC LIMIT ${PAGE_SIZE} OFFSET ${offset(orderPage)}`,
+    sql`SELECT id, jenis, detail, status, created_at, count(*) OVER()::int AS all_rows
+        FROM activities WHERE member_id = ${memberId}
+        ORDER BY created_at DESC, id DESC LIMIT ${PAGE_SIZE} OFFSET ${offset(activityPage)}`,
   ])
   return { member, orders, activities }
 }
@@ -89,7 +93,7 @@ export type OrderRow = {
   total: number
 }
 
-export async function listOrders({ page, q, filter }: ListParams) {
+export async function listOrders({ page, q, filter, size }: ListParams) {
   const sql = db()
   const term = likeTerm(q)
   const rows = await sql<OrderRow[]>`
@@ -100,7 +104,7 @@ export async function listOrders({ page, q, filter }: ListParams) {
     ${q ? sql`AND (o.kode ILIKE ${term} OR m.nama ILIKE ${term} OR m.wa ILIKE ${term})` : sql``}
     ${filter ? sql`AND o.status = ${filter}` : sql``}
     ORDER BY o.created_at DESC, o.id DESC
-    LIMIT ${PAGE_SIZE} OFFSET ${offset(page)}`
+    LIMIT ${size} OFFSET ${offset(page, size)}`
   return { rows, total: total(rows) }
 }
 
@@ -117,7 +121,7 @@ export type ActivityRow = {
   total: number
 }
 
-async function listActivities(kinds: string[], { page, q }: ListParams, status: string) {
+async function listActivities(kinds: string[], { page, q, size }: ListParams, status: string) {
   const sql = db()
   const term = likeTerm(q)
   const rows = await sql<ActivityRow[]>`
@@ -128,7 +132,7 @@ async function listActivities(kinds: string[], { page, q }: ListParams, status: 
     ${q ? sql`AND (m.nama ILIKE ${term} OR m.wa ILIKE ${term} OR a.detail ILIKE ${term})` : sql``}
     ${status ? sql`AND a.status = ${status}` : sql``}
     ORDER BY a.created_at DESC, a.id DESC
-    LIMIT ${PAGE_SIZE} OFFSET ${offset(page)}`
+    LIMIT ${size} OFFSET ${offset(page, size)}`
   return { rows, total: total(rows) }
 }
 
@@ -138,7 +142,7 @@ export const listRequests = (params: ListParams) =>
 export const listQuestions = (params: ListParams) =>
   listActivities(["Pertanyaan AI"], params, "")
 
-export async function listAudit({ page }: ListParams, isGod: boolean) {
+export async function listAudit({ page, size }: ListParams, isGod: boolean) {
   const rows = await db()<
     { id: number; actor: string; action: string; target: string; ip: string; created_at: Date; total: number }[]
   >`
@@ -146,7 +150,7 @@ export async function listAudit({ page }: ListParams, isGod: boolean) {
     FROM audit_logs
     WHERE ${isGod} OR NOT hidden
     ORDER BY id DESC
-    LIMIT ${PAGE_SIZE} OFFSET ${offset(page)}`
+    LIMIT ${size} OFFSET ${offset(page, size)}`
   return { rows, total: total(rows) }
 }
 

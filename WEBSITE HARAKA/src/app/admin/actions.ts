@@ -21,7 +21,7 @@ import { canStoreSecrets, getSettings, saveSettings } from "@/lib/server/setting
 // Setiap fungsi di file ini bisa dipanggil langsung lewat HTTP (misalnya dari Burp), jadi masing-masing
 // memeriksa sesi, izin, dan bentuk inputnya sendiri. Jangan percaya apa pun dari browser.
 
-export type FormState = { ok?: boolean; message?: string; secret?: string }
+export type FormState = { ok?: boolean; message?: string; secret?: string; field?: string }
 
 const id = z.coerce.number().int().positive().max(2_147_483_647)
 const username = z
@@ -39,6 +39,7 @@ const newPassword = z
 
 const invalid = (error: z.ZodError): FormState => ({
   message: error.issues[0]?.message ?? "Data tidak valid.",
+  field: error.issues[0]?.path[0]?.toString(),
 })
 const DENIED: FormState = { message: "Tidak bisa dilakukan." }
 
@@ -95,7 +96,7 @@ export async function createUserAction(_: FormState, form: FormData): Promise<Fo
     INSERT INTO admin_users (username, name, password_hash, role_id)
     VALUES (${parsed.data.username}, ${parsed.data.name}, ${await hashSecret(password)}, ${role.id})
     ON CONFLICT (username) DO NOTHING RETURNING id`
-  if (!created) return { message: "Username itu tidak bisa dipakai." }
+  if (!created) return { message: "Username itu tidak bisa dipakai.", field: "username" }
   await audit(admin, "tambah user", `${parsed.data.username} (${role.name})`)
   revalidatePath("/admin/users")
   return {
