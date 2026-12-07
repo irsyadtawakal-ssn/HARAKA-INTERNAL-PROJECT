@@ -1,18 +1,16 @@
-import { allow, clientIp } from "@/lib/rate-limit"
+import { after } from "next/server"
+import { z } from "zod"
+import { faqAnswer } from "@/lib/club"
+import { fail, readJson, reply } from "@/lib/server/api"
+import { db } from "@/lib/server/db"
+import { memberProfile } from "@/lib/server/member"
+import { currentMemberId } from "@/lib/server/session"
+import { mirrorToSheet } from "@/lib/server/sheet"
 
 // Perantara ke AI Rara yang sudah jalan di misskosmetik (tanpa API key di sini, tanpa urusan CORS).
 const RARA_URL = process.env.RARA_URL || "https://misskosmetik.harakaerfi.com/api/chat"
 
-export async function POST(req: Request) {
-  const body = await req.json().catch(() => null)
-  const question = typeof body?.pertanyaan === "string" ? body.pertanyaan.trim().slice(0, 500) : ""
-  if (!question) return Response.json({ jawaban: "" }, { status: 400 })
-
-  const ip = clientIp(req)
-  if (!allow(`rara:${ip}`, 12, 10 * 60_000)) {
-    return Response.json({ jawaban: "" }, { status: 429 })
-  }
-
+async function askAi(question: string) {
   try {
     const res = await fetch(RARA_URL, {
       method: "POST",
@@ -24,10 +22,43 @@ export async function POST(req: Request) {
       signal: AbortSignal.timeout(30_000),
     })
     if (!res.ok) throw new Error(`status ${res.status}`)
-    const answer = (await res.text()).split("[[LEAD]]").join("").trim()
-    return Response.json({ jawaban: answer })
+    // Persona di server AI bernama "Mira"; di member area namanya Rara.
+    return (await res.text())
+      .split("[[LEAD]]")
+      .join("")
+      .replace(/\bMira\b/g, "Rara")
+      .trim()
+      .slice(0, 2000)
   } catch (error) {
     console.error("[club] Rara tidak menjawab:", (error as Error).message)
-    return Response.json({ jawaban: "" }, { status: 502 })
+    return ""
   }
+}
+
+export async function POST(req: Request) {
+  const read = await readJson(req, { key: "rara", max: 12, minutes: 10 })
+  if ("response" in read) return read.response
+  const parsed = z.object({ pertanyaan: z.string().trim().min(1).max(500) }).safeParse(read.body)
+  if (!parsed.success) return fail("Pertanyaan kosong.")
+
+  // Hanya member yang sudah masuk, supaya AI tidak dipakai gratis oleh siapa saja.
+  const memberId = await currentMemberId().catch(() => null)
+  const member = memberId ? await memberProfile(memberId) : null
+  if (!memberId || !member) return fail("Sesi habis. Silakan masuk lagi.", 401)
+
+  const question = parsed.data.pertanyaan
+  const answer = faqAnswer(question) || (await askAi(question))
+
+  await db()`INSERT INTO activities (member_id, jenis, detail, answer)
+             VALUES (${memberId}, 'Pertanyaan AI', ${question}, ${answer})`
+  const { sampel: _sampel, ...profile } = member
+  after(() =>
+    mirrorToSheet("Pertanyaan AI", {
+      ...profile,
+      catatan: question,
+      jawaban_ai: answer,
+      terjawab: answer ? "ya" : "tidak",
+    }),
+  )
+  return reply({ jawaban: answer })
 }

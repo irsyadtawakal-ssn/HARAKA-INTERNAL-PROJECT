@@ -2,7 +2,7 @@
 
 import { FormEvent, useEffect, useRef, useState } from "react"
 import { fieldClass } from "@/components/club/signup-form"
-import { Member, faqAnswer, sendToSheet } from "@/lib/club"
+import { Member } from "@/lib/club"
 
 const CHIPS = [
   "Berapa biaya BPOM?",
@@ -39,27 +39,20 @@ export function RaraChat({ member }: { member: Member }) {
     setMessages((list) => [...list, { from: "me", text: question }])
     setWaiting(true)
 
-    let answer = faqAnswer(question)
-    if (!answer) {
-      try {
-        const res = await fetch("/api/club/rara", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ pertanyaan: question }),
-        })
-        answer = (await res.json()).jawaban ?? ""
-      } catch {
-        answer = ""
-      }
+    let answer = ""
+    try {
+      const res = await fetch("/api/club/rara", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ pertanyaan: question }),
+      })
+      answer = (await res.json()).jawaban ?? ""
+    } catch {
+      answer = ""
     }
 
     setWaiting(false)
     setMessages((list) => [...list, { from: "rara", text: answer || FALLBACK }])
-    void sendToSheet("Pertanyaan AI", member, {
-      catatan: question,
-      jawaban_ai: answer || FALLBACK,
-      terjawab: answer ? "ya" : "tidak",
-    })
   }
 
   return (

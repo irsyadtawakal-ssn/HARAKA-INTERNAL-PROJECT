@@ -7,7 +7,8 @@ export const HKI_FEE = 2_500_000
 export const SAMPLE_PRICE = 500_000
 export const DATA_PERIOD = "1–30 November 2026"
 
-const STORAGE_KEY = "hbc_me"
+// Hanya penanda tampilan ("pernah masuk di browser ini"), bukan bukti login. Login diperiksa server.
+const MEMBER_HINT = "hbc_member"
 
 export type Member = {
   nama: string
@@ -209,39 +210,58 @@ export function waLink(lines: string[]) {
   return `https://wa.me/${CS_NUMBER}?text=${encodeURIComponent(lines.join("\n"))}`
 }
 
-export function loadMember(): Member | null {
-  try {
-    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null")
-    return saved?.wa && saved?.nama ? (saved as Member) : null
-  } catch {
-    return null
+export function pinProblem(pin: string, wa: string): string {
+  if (!/^\d{6}$/.test(pin)) return "PIN harus 6 angka."
+  if (/^(\d)\1{5}$/.test(pin) || "01234567890".includes(pin) || "09876543210".includes(pin)) {
+    return "PIN terlalu mudah ditebak."
   }
+  if (wa.endsWith(pin)) return "PIN jangan sama dengan ujung nomor WhatsApp."
+  return ""
 }
 
-export function saveMember(member: Member) {
+export const hasMemberHint = () => {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(member))
-  } catch {
-    // Mode privat: member area tetap jalan, hanya tidak diingat.
-  }
-}
-
-/** Mengirim satu tindakan member ke server, yang meneruskannya ke Google Sheet. */
-export async function sendToSheet(
-  jenis: string,
-  member: Member,
-  extra: Record<string, string | number> = {},
-): Promise<boolean> {
-  try {
-    const { sampel: _sampel, ...profile } = member
-    const res = await fetch("/api/club", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ ...profile, ...extra, jenis, halaman: window.location.href }),
-      keepalive: true,
-    })
-    return res.ok
+    return localStorage.getItem(MEMBER_HINT) === "1"
   } catch {
     return false
   }
 }
+
+export function setMemberHint(on: boolean) {
+  try {
+    if (on) localStorage.setItem(MEMBER_HINT, "1")
+    else localStorage.removeItem(MEMBER_HINT)
+    localStorage.removeItem("hbc_me") // data versi lama tidak disimpan di browser lagi
+  } catch {
+    // Mode privat: hanya penanda yang hilang.
+  }
+}
+
+export type ApiResult = {
+  ok: boolean
+  error?: string
+  member?: Member | null
+  sampel?: Member["sampel"]
+}
+
+async function post(url: string, body: object): Promise<ApiResult> {
+  try {
+    const res = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+      keepalive: true,
+    })
+    const data = await res.json().catch(() => ({}))
+    return { ...data, ok: res.ok }
+  } catch {
+    return { ok: false, error: "Belum terkirim. Periksa koneksi lalu coba lagi." }
+  }
+}
+
+/** Daftar, masuk, dan keluar. */
+export const memberAuth = (body: object) => post("/api/club/auth", body)
+
+/** Satu tindakan member (pesan sampel, minta ditelepon, dan lainnya). */
+export const memberAction = (jenis: string, extra: object = {}) =>
+  post("/api/club", { ...extra, jenis })

@@ -894,3 +894,16 @@
 .animate-pulse-ring {
   animation: pulse-ring 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
 }
+
+/* Bayangan loading dashboard: baru muncul setelah 200 ms. */
+.delayed-skeleton {
+  animation: delayed-in 150ms ease 200ms both;
+}
+@keyframes delayed-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}

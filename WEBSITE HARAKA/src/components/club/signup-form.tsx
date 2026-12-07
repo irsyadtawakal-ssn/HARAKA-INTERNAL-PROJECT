@@ -7,9 +7,10 @@ import {
   Member,
   STATUSES,
   isValidWa,
+  memberAuth,
   normalizeWa,
-  saveMember,
-  sendToSheet,
+  pinProblem,
+  setMemberHint,
 } from "@/lib/club"
 import { trackCompleteRegistration, trackLead } from "@/lib/facebook-pixel"
 
@@ -18,25 +19,28 @@ export const fieldClass =
 export const labelClass = "text-ink-900 mb-1.5 block font-sans text-sm font-bold"
 
 export function SignupForm({ onRegistered }: { onRegistered: (member: Member) => void }) {
-  const [errors, setErrors] = useState<{ nama?: string; wa?: string; kirim?: string }>({})
+  const [errors, setErrors] = useState<{ nama?: string; wa?: string; pin?: string; kirim?: string }>({})
   const [sending, setSending] = useState(false)
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    if (sending) return
     const data = new FormData(event.currentTarget)
     const get = (key: string) => String(data.get(key) ?? "").trim()
     const query = new URLSearchParams(window.location.search)
 
     const nama = get("nama")
     const wa = normalizeWa(get("wa"))
+    const pin = get("pin")
     const next = {
+      pin: pinProblem(pin, wa) || undefined,
       nama: nama.length > 1 ? undefined : "Nama belum diisi.",
       wa: isValidWa(wa) ? undefined : "Nomor WhatsApp belum benar.",
     }
     setErrors(next)
-    if (next.nama || next.wa) return
+    if (next.nama || next.wa || next.pin) return
 
-    const member: Member = {
+    const profile = {
       nama,
       wa,
       kota: get("kota"),
@@ -49,17 +53,17 @@ export function SignupForm({ onRegistered }: { onRegistered: (member: Member) =>
     }
 
     setSending(true)
-    const saved = await sendToSheet("Daftar", member, { website: get("website") })
+    const res = await memberAuth({ ...profile, action: "register", pin, website: get("website") })
     setSending(false)
     // Jangan masuk member area kalau data belum tersimpan, supaya lead tidak hilang diam-diam.
-    if (!saved) {
-      setErrors({ kirim: "Data belum terkirim. Periksa koneksi lalu coba lagi." })
+    if (!res.ok || !res.member) {
+      setErrors({ kirim: res.error ?? "Data belum terkirim. Periksa koneksi lalu coba lagi." })
       return
     }
-    saveMember(member)
+    setMemberHint(true)
     trackLead()
     trackCompleteRegistration()
-    onRegistered(member)
+    onRegistered(res.member)
   }
 
   return (
@@ -98,6 +102,27 @@ export function SignupForm({ onRegistered }: { onRegistered: (member: Member) =>
           aria-invalid={!!errors.wa}
         />
         {errors.wa && <p className="text-error mt-1 font-sans text-sm">{errors.wa}</p>}
+      </div>
+
+      <div className="mb-4">
+        <label htmlFor="club-pin" className={labelClass}>
+          Buat PIN 6 angka
+        </label>
+        <input
+          id="club-pin"
+          name="pin"
+          type="password"
+          inputMode="numeric"
+          autoComplete="new-password"
+          maxLength={6}
+          className={fieldClass}
+          aria-invalid={!!errors.pin}
+          aria-describedby="club-pin-help"
+        />
+        <p id="club-pin-help" className="text-ink-500 mt-1 font-sans text-xs">
+          Dipakai untuk masuk lagi ke member area dari HP mana saja.
+        </p>
+        {errors.pin && <p className="text-error mt-1 font-sans text-sm">{errors.pin}</p>}
       </div>
 
       <div className="mb-4 grid gap-4 sm:grid-cols-2">

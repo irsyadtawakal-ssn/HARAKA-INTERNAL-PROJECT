@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation"
 import { useEffect, useState } from "react"
 import { Check } from "lucide-react"
 import { SignupForm } from "@/components/club/signup-form"
-import { loadMember } from "@/lib/club"
+import { hasMemberHint } from "@/lib/club"
 
 const perks = [
   ['Ebook "Rahasia Jadi Juragan Skincare dari Nol"', ""],
@@ -19,7 +19,7 @@ export function ClubSection() {
   const router = useRouter()
   const [isMember, setIsMember] = useState(false)
 
-  useEffect(() => setIsMember(!!loadMember()), [])
+  useEffect(() => setIsMember(hasMemberHint()), [])
 
   return (
     <section id="daftar" className="section-padding-y bg-gold-deep scroll-mt-16 text-white">
@@ -61,7 +61,15 @@ export function ClubSection() {
             </Link>
           </div>
         ) : (
-          <SignupForm onRegistered={() => router.push("/club")} />
+          <div>
+            <SignupForm onRegistered={() => router.push("/club")} />
+            <p className="text-ink-300 mt-3 text-center font-sans text-sm">
+              Sudah daftar?{" "}
+              <Link href="/club?masuk=1" className="text-gold-warm font-bold underline">
+                Masuk di sini
+              </Link>
+            </p>
+          </div>
         )}
       </div>
     </section>

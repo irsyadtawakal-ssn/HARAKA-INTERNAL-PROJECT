@@ -20,14 +20,13 @@ import {
   isValidWa,
   recommendations,
   rupiah,
-  saveMember,
-  sendToSheet,
+  memberAction,
   waLink,
 } from "@/lib/club"
 
 const card = "border-border rounded-2xl border bg-white p-5 sm:p-6"
 const button =
-  "bg-gold-deep hover:bg-navy inline-flex min-h-12 w-full items-center justify-center rounded-full px-5 font-sans text-sm font-extrabold text-white transition-colors"
+  "bg-gold-deep hover:bg-navy inline-flex min-h-12 w-full items-center justify-center rounded-full px-5 font-sans text-sm font-extrabold text-white transition-colors disabled:cursor-wait disabled:opacity-60"
 const buttonGold =
   "bg-gold-warm text-navy hover:bg-white inline-flex min-h-12 items-center justify-center rounded-full px-6 font-sans text-sm font-extrabold transition-colors"
 const note = "bg-gold-pale text-gold-deep mt-3 rounded-xl p-3 font-sans text-sm font-semibold"
@@ -60,9 +59,11 @@ function Section({
 export function MemberArea({
   member,
   onChange,
+  onLogout,
 }: {
   member: Member
   onChange: (member: Member) => void
+  onLogout: () => void
 }) {
   const first = member.nama.split(" ")[0]
   const chosenFirst = PRODUCTS.some((p) => p.name === member.produk) ? member.produk : ""
@@ -112,70 +113,57 @@ export function MemberArea({
     document.getElementById(id)?.scrollIntoView({ behavior: "smooth" })
 
   async function orderSample() {
+    if (busy) return
     if (!sampleCount || !alamat.trim()) {
       setSampleMsg({ ok: false, text: "Pilih minimal satu sampel dan isi alamat pengiriman." })
       return
     }
-    const kode = "HBC-" + Date.now().toString().slice(-6)
-    const rinci = sampleList.map((i) => `${i.name} (${i.n})`).join(", ")
-    const total = sampleCount * SAMPLE_PRICE
     setBusy(true)
-    const ok = await sendToSheet("Pesan sampel", member, {
-      kode,
-      produk_pilihan: rinci,
-      jumlah_sampel: sampleCount,
-      total_sampel: total,
-      catatan,
-      alamat,
-    })
+    const res = await memberAction("Pesan sampel", { items: sampleList, alamat, catatan })
     setBusy(false)
-    if (!ok) {
-      setSampleMsg({ ok: false, text: FAILED })
+    if (!res.ok || !res.sampel) {
+      setSampleMsg({ ok: false, text: res.error ?? FAILED })
       return
     }
-    const updated = { ...member, sampel: { kode, rinci, n: sampleCount, total } }
-    saveMember(updated)
-    onChange(updated)
+    onChange({ ...member, sampel: res.sampel })
     setSampleMsg({
       ok: true,
-      text: `Pesanan ${kode} tercatat: ${rinci}, total ${rupiah(total)}. Tim Haraka akan mengirim cara pembayaran ke WhatsApp ${member.wa}.`,
+      text: `Pesanan ${res.sampel.kode} tercatat: ${res.sampel.rinci}, total ${rupiah(res.sampel.total)}. Tim Haraka akan mengirim cara pembayaran ke WhatsApp ${member.wa}.`,
     })
   }
 
   async function requestMeeting() {
+    if (busy) return
     if (!meet.tgl) {
       setMeetMsg({ ok: false, text: "Pilih tanggalnya dulu." })
       return
     }
-    const jadwal = `${meet.tipe}, ${meet.tgl} jam ${meet.jam}`
-    const ok = await sendToSheet("Ajak ketemu", member, {
-      jadwal,
-      produk_pilihan: picks.join(", "),
-    })
+    setBusy(true)
+    const res = await memberAction("Ajak ketemu", { ...meet, produk: picks })
+    setBusy(false)
     setMeetMsg({
-      ok,
-      text: ok
-        ? `Jadwal diajukan: ${jadwal}. Tim Haraka akan konfirmasi ke WhatsApp ${member.wa}.`
-        : FAILED,
+      ok: res.ok,
+      text: res.ok
+        ? `Jadwal diajukan: ${meet.tipe}, ${meet.tgl} jam ${meet.jam}. Tim Haraka akan konfirmasi ke WhatsApp ${member.wa}.`
+        : (res.error ?? FAILED),
     })
   }
 
   async function requestCall() {
+    if (busy) return
     const no = normalizeWa(callNo)
     if (!isValidWa(no)) {
       setCallMsg({ ok: false, text: "Nomor teleponnya belum benar." })
       return
     }
-    const ok = await sendToSheet("Minta ditelepon", member, {
-      waktu_telepon: callTime,
-      nomor_telepon: no,
-      produk_pilihan: picks.join(", "),
-    })
+    setBusy(true)
+    const res = await memberAction("Minta ditelepon", { nomor: no, waktu: callTime, produk: picks })
+    setBusy(false)
     setCallMsg({
-      ok,
-      text: ok
+      ok: res.ok,
+      text: res.ok
         ? `Tercatat. Tim Haraka akan menelepon ${no} (${callTime.toLowerCase()}).`
-        : FAILED,
+        : (res.error ?? FAILED),
     })
   }
 
@@ -221,14 +209,23 @@ export function MemberArea({
               ))}
             </div>
           </div>
-          <a href={chatLink} target="_blank" rel="noopener noreferrer" className={buttonGold}>
-            Chat tim Haraka
-          </a>
+          <div className="flex flex-wrap items-center gap-3">
+            <a href={chatLink} target="_blank" rel="noopener noreferrer" className={buttonGold}>
+              Chat tim Haraka
+            </a>
+            <button
+              type="button"
+              onClick={onLogout}
+              className="min-h-12 rounded-full border border-white/30 px-5 font-sans text-sm font-bold text-white hover:bg-white/10"
+            >
+              Keluar
+            </button>
+          </div>
         </div>
       </section>
 
       <div className="container-default pb-16">
-        <GiftPack onEbook={() => void sendToSheet("Unduh ebook", member)} />
+        <GiftPack onEbook={() => void memberAction("Unduh ebook")} />
 
         <Section
           id="analisa"
@@ -316,7 +313,7 @@ export function MemberArea({
               disabled={!picks.length}
               onClick={() => {
                 setShowTable(true)
-                void sendToSheet("Minta analisa", member, { produk_pilihan: picks.join(", ") })
+                void memberAction("Minta analisa", { produk: picks })
               }}
             >
               Lihat analisa semua pilihan
@@ -507,7 +504,7 @@ export function MemberArea({
                   </select>
                 </div>
               </div>
-              <button type="button" className={button} onClick={requestMeeting}>
+              <button type="button" className={button} disabled={busy} onClick={requestMeeting}>
                 Ajukan jadwal ketemu
               </button>
               {result(meetMsg)}
@@ -545,7 +542,7 @@ export function MemberArea({
                 onChange={(e) => setCallNo(e.target.value)}
                 className={`${fieldClass} mb-3`}
               />
-              <button type="button" className={button} onClick={requestCall}>
+              <button type="button" className={button} disabled={busy} onClick={requestCall}>
                 Minta ditelepon
               </button>
               {result(callMsg)}
