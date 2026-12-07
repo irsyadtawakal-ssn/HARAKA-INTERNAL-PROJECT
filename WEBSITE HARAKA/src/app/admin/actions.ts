@@ -32,7 +32,7 @@ const username = z
 const personName = z.string().trim().min(1, "Nama belum diisi.").max(60)
 const newPassword = z
   .string()
-  .min(12, "Password minimal 12 karakter.")
+  .min(6, "Password minimal 6 karakter.")
   .max(128)
   .regex(/[a-zA-Z]/, "Password harus berisi huruf.")
   .regex(/\d/, "Password harus berisi angka.")

@@ -212,7 +212,7 @@ export function waLink(lines: string[]) {
 }
 
 export function passwordProblem(password: string): string {
-  if (password.length < 8) return "Password minimal 8 karakter."
+  if (password.length < 6) return "Password minimal 6 karakter."
   if (!/[a-zA-Z]/.test(password) || !/\d/.test(password)) return "Password harus berisi huruf dan angka."
   return ""
 }

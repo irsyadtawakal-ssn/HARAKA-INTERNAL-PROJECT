@@ -29,7 +29,7 @@ export default async function ChangePasswordPage() {
           {admin.mustChangePassword
             ? "Password sementara harus diganti sebelum lanjut."
             : `Akun ${admin.username}.`}{" "}
-          Minimal 12 karakter, berisi huruf dan angka.
+          Minimal 6 karakter, berisi huruf dan angka.
         </p>
         <ActionForm action={changePasswordAction} className="flex flex-col gap-3">
           {field("current", "Password sekarang", "current-password")}

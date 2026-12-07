@@ -44,7 +44,7 @@ export function AccountSection({ email }: { email: string }) {
             />
           </label>
           <label className={labelClass}>
-            Password baru (minimal 8, huruf dan angka)
+            Password baru (minimal 6, huruf dan angka)
             <input
               name="password"
               type="password"

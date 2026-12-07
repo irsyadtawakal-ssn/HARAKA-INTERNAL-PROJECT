@@ -71,7 +71,7 @@ function AccessForm({
       )}
       {mode !== "lupa" && (
         <label className={`${labelClass} mb-5`}>
-          {mode === "reset" ? "Password baru (minimal 8, huruf dan angka)" : "Password"}
+          {mode === "reset" ? "Password baru (minimal 6, huruf dan angka)" : "Password"}
           <input
             name="password"
             type="password"
