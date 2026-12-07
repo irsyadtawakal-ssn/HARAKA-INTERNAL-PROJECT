@@ -11,6 +11,7 @@ import { MaklonCalculatorSection } from "@/components/sections/maklon-calculator
 import { ProcessSection } from "@/components/sections/process-section"
 import { FAQSection } from "@/components/sections/faq-section"
 import { CTABand } from "@/components/sections/cta-band"
+import { ClubSection } from "@/components/sections/club-section"
 import { WhatsAppWidget } from "@/components/ui"
 import { SocialProofToast } from "@/components/ui/social-proof-toast"
 
@@ -29,6 +30,7 @@ export default function HomePage() {
       <MaklonCalculatorSection />
       <ProcessSection />
       <FAQSection />
+      <ClubSection />
       <CTABand
         eyebrow="Siap Memulai?"
         headline="Siap Punya Brand Kosmetik Sendiri?"
