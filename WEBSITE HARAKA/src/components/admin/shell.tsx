@@ -31,15 +31,54 @@ const ICONS = {
   settings: Settings,
 }
 
-export type NavItem = { href: string; label: string; icon: keyof typeof ICONS }
+type Badges = { orders: number; requests: number }
+
+export type NavItem = {
+  href: string
+  label: string
+  icon: keyof typeof ICONS
+  badge?: keyof Badges
+}
+
+const REFRESH_MS = 60_000
+
+/**
+ * Angka "belum ditangani". Nilai dari server dipakai saat halaman dirender ulang (misalnya setelah
+ * admin mengubah status); di antaranya dicek lagi tiap pindah halaman dan tiap menit.
+ */
+function useBadges(initial: Badges, path: string) {
+  const [badges, setBadges] = useState(initial)
+  useEffect(() => setBadges(initial), [initial])
+  useEffect(() => {
+    let active = true
+    const load = async () => {
+      if (document.hidden) return
+      try {
+        const res = await fetch("/admin/badges", { cache: "no-store" })
+        if (res.ok && active) setBadges(await res.json())
+      } catch {}
+    }
+    load()
+    const timer = setInterval(load, REFRESH_MS)
+    document.addEventListener("visibilitychange", load)
+    return () => {
+      active = false
+      clearInterval(timer)
+      document.removeEventListener("visibilitychange", load)
+    }
+  }, [path])
+  return badges
+}
 
 export function AdminShell({
   nav,
+  badges: initialBadges,
   user,
   logout,
   children,
 }: {
   nav: NavItem[]
+  badges: Badges
   user: { name: string; role: string }
   logout: () => Promise<void>
   children: ReactNode
@@ -47,6 +86,8 @@ export function AdminShell({
   const path = usePathname()
   const [open, setOpen] = useState(false)
   useEffect(() => setOpen(false), [path])
+  const badges = useBadges(initialBadges, path)
+  const waiting = nav.some(({ badge }) => badge && badges[badge] > 0)
 
   const item =
     "flex min-h-11 items-center gap-3 rounded-xl px-3 font-sans text-sm font-semibold transition-colors"
@@ -65,8 +106,9 @@ export function AdminShell({
         </div>
       </div>
       <nav className="flex flex-1 flex-col gap-1 overflow-y-auto">
-        {nav.map(({ href, label, icon }) => {
+        {nav.map(({ href, label, icon, badge }) => {
           const Icon = ICONS[icon]
+          const count = badge ? badges[badge] : 0
           const active = href === "/admin" ? path === href : path.startsWith(href)
           return (
             <Link
@@ -79,6 +121,16 @@ export function AdminShell({
             >
               <Icon className="size-4.5" aria-hidden />
               {label}
+              {count > 0 && (
+                <span
+                  className={`ml-auto grid h-5.5 min-w-5.5 place-items-center rounded-full px-1.5 text-xs font-extrabold tabular-nums ${
+                    active ? "bg-navy text-white" : "bg-red-500 text-white"
+                  }`}
+                >
+                  {count > 99 ? "99+" : count}
+                  <span className="sr-only"> belum ditangani</span>
+                </span>
+              )}
             </Link>
           )
         })}
@@ -111,10 +163,13 @@ export function AdminShell({
         <button
           type="button"
           onClick={() => setOpen(true)}
-          aria-label="Buka menu"
-          className="grid size-11 place-items-center rounded-xl text-white"
+          aria-label={waiting ? "Buka menu, ada yang belum ditangani" : "Buka menu"}
+          className="relative grid size-11 place-items-center rounded-xl text-white"
         >
           <Menu className="size-6" />
+          {waiting && (
+            <span aria-hidden className="ring-navy absolute top-2 right-2 size-2.5 rounded-full bg-red-500 ring-2" />
+          )}
         </button>
       </header>
 

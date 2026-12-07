@@ -30,13 +30,13 @@ export async function requestIp() {
 }
 
 /** Dibaca ulang dari database tiap request, jadi pencabutan akses langsung berlaku. */
-export const currentAdmin = cache(async (): Promise<Admin | null> => {
+export const currentAdmin = cache(async (passive: boolean = false): Promise<Admin | null> => {
   const token = await adminToken()
   if (!token) return null
   const sql = db()
   const hash = tokenHash(token)
   const [row] = await sql`
-    UPDATE admin_sessions s SET last_seen_at = now()
+    UPDATE admin_sessions s SET last_seen_at = CASE WHEN ${passive} THEN s.last_seen_at ELSE now() END
     FROM admin_users u JOIN roles r ON r.id = u.role_id
     WHERE s.token_hash = ${hash} AND s.user_id = u.id AND u.active
       AND s.expires_at > now()
