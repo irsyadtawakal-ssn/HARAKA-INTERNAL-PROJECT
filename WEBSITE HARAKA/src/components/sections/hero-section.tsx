@@ -66,7 +66,7 @@ export function HeroSection() {
             custom={1}
             className="text-cream-50 mb-6 font-sans text-3xl leading-[1.2] font-extrabold tracking-tight sm:text-4xl md:text-5xl lg:text-6xl"
           >
-            Bangun Brand Kosmetikmu. <br className="hidden sm:inline" />
+            Bangun Band Kosmetikmu. <br className="hidden sm:inline" />
             <span className="text-[#ddbb83]">Kami Urus Selebihnya.</span>
           </motion.h1>
 
