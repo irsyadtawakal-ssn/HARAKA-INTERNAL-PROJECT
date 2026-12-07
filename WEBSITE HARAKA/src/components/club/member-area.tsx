@@ -1,6 +1,7 @@
 "use client"
 
 import { ReactNode, useState } from "react"
+import { GiftPack } from "@/components/club/gift-pack"
 import { fieldClass, labelClass } from "@/components/club/signup-form"
 import { ProductAnalysis } from "@/components/club/product-analysis"
 import { RaraChat } from "@/components/club/rara-chat"
@@ -227,69 +228,7 @@ export function MemberArea({
       </section>
 
       <div className="container-default pb-16">
-        <Section
-          title="Paket Calon Juragan Skincare kamu"
-          intro="Semua hadiah dari pendaftaran ada di sini."
-        >
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
-            {[
-              {
-                tag: "Ebook",
-                title: "Rahasia Jadi Juragan Skincare dari Nol",
-                text: "13 halaman: hitungan modal, cerita juragan skincare, produk laris, dan langkah punya brand.",
-                href: "/ebook-rahasia-jadi-juragan-skincare.pdf",
-                cta: "Baca ebook",
-              },
-              {
-                tag: "Analisa",
-                title: "Analisa modal dan untung",
-                text: "Sudah dihitung dari produk yang kamu pilih.",
-                href: "#analisa",
-                cta: "Lihat analisa",
-              },
-              {
-                tag: "Data",
-                title: "Skincare terlaris bulan ini",
-                text: `Data TikTok Shop ${DATA_PERIOD}.`,
-                href: "#laris",
-                cta: "Lihat data",
-              },
-              {
-                tag: "Konsultasi",
-                title: "Konsultasi gratis",
-                text: "Tanya Rara kapan saja, atau minta ditelepon tim Haraka.",
-                href: "#kontak",
-                cta: "Mulai konsultasi",
-              },
-              {
-                tag: "Potongan",
-                title: "Potongan biaya sampel",
-                text: "Untuk pendaftar awal. Besarannya dikonfirmasi tim Haraka saat kamu pesan sampel.",
-                href: "#sampel",
-                cta: "Pesan sampel",
-              },
-            ].map((gift) => (
-              <div key={gift.tag} className={`${card} flex flex-col gap-2`}>
-                <span className="bg-gold-pale text-gold-deep self-start rounded-full px-2.5 py-1 font-sans text-[11px] font-extrabold uppercase">
-                  {gift.tag}
-                </span>
-                <h3 className="text-ink-900 font-sans text-base font-extrabold">{gift.title}</h3>
-                <p className="text-ink-500 flex-1 font-sans text-sm">{gift.text}</p>
-                <a
-                  href={gift.href}
-                  className={button}
-                  {...(gift.href.endsWith(".pdf") && {
-                    target: "_blank",
-                    rel: "noopener",
-                    onClick: () => void sendToSheet("Unduh ebook", member),
-                  })}
-                >
-                  {gift.cta}
-                </a>
-              </div>
-            ))}
-          </div>
-        </Section>
+        <GiftPack onEbook={() => void sendToSheet("Unduh ebook", member)} />
 
         <Section
           id="analisa"
