@@ -29,4 +29,12 @@ export function temporaryPassword() {
   return randomBytes(12).toString("base64url")
 }
 
-export const temporaryPin = () => String(randomInt(100_000, 1_000_000))
+// Tanpa karakter yang mudah tertukar (0/O, 1/l/I) karena disalin dari email.
+const LETTERS = "abcdefghjkmnpqrstuvwxyzABCDEFGHJKMNPQRSTUVWXYZ"
+const DIGITS = "23456789"
+
+export function memberPassword() {
+  const pick = (set: string) => set[randomInt(set.length)]
+  const body = Array.from({ length: 8 }, () => pick(LETTERS + DIGITS)).join("")
+  return pick(LETTERS) + body + pick(DIGITS)
+}

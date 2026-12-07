@@ -1,3 +1,5 @@
+import { getSettings } from "./settings"
+
 // Salinan ke Google Sheet supaya alur CS yang sudah ada tetap jalan. Database adalah sumber utama,
 // jadi kegagalan di sini hanya dicatat.
 
@@ -8,7 +10,8 @@ function cell(value: string | number): string {
 }
 
 export async function mirrorToSheet(jenis: string, fields: Record<string, string | number>) {
-  const url = process.env.SHEET_URL
+  // Isian dashboard didahulukan; env dipakai kalau dashboard masih kosong.
+  const url = (await getSettings().catch(() => null))?.sheet_url || process.env.SHEET_URL
   if (!url) return
   const row: Record<string, string> = {
     jenis,

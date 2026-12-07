@@ -13,7 +13,7 @@ export function SubmitButton({ className, children }: { className: string; child
   )
 }
 
-/** Form yang menampilkan hasil server action, termasuk password/PIN sementara sekali tampil. */
+/** Form yang menampilkan hasil server action, termasuk password sementara sekali tampil. */
 export function ActionForm({
   action,
   className,

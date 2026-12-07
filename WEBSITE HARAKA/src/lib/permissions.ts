@@ -4,7 +4,7 @@ export const PERMISSION_GROUPS = [
     group: "Member",
     items: [
       ["members.view", "Lihat member"],
-      ["members.edit", "Ubah status, catatan, dan reset PIN"],
+      ["members.edit", "Ubah status, catatan, dan reset password"],
       ["members.export", "Ekspor data member (CSV)"],
     ],
   },

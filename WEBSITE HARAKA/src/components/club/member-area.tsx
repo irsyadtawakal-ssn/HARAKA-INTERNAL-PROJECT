@@ -1,6 +1,7 @@
 "use client"
 
 import { ReactNode, useState } from "react"
+import { AccountSection } from "@/components/club/account-section"
 import { GiftPack } from "@/components/club/gift-pack"
 import { fieldClass, labelClass } from "@/components/club/signup-form"
 import { ProductAnalysis } from "@/components/club/product-analysis"
@@ -661,6 +662,7 @@ export function MemberArea({
             )}
           </div>
         </Section>
+        <AccountSection email={member.email} />
       </div>
 
       <a

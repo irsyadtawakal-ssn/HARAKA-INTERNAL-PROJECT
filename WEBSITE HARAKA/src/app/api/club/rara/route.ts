@@ -5,14 +5,16 @@ import { fail, readJson, reply } from "@/lib/server/api"
 import { db } from "@/lib/server/db"
 import { memberProfile } from "@/lib/server/member"
 import { currentMemberId } from "@/lib/server/session"
+import { getSettings } from "@/lib/server/settings"
 import { mirrorToSheet } from "@/lib/server/sheet"
 
 // Perantara ke AI Rara yang sudah jalan di misskosmetik (tanpa API key di sini, tanpa urusan CORS).
-const RARA_URL = process.env.RARA_URL || "https://misskosmetik.harakaerfi.com/api/chat"
+const DEFAULT_RARA_URL = "https://misskosmetik.harakaerfi.com/api/chat"
 
 async function askAi(question: string) {
   try {
-    const res = await fetch(RARA_URL, {
+    const custom = (await getSettings()).rara_url
+    const res = await fetch(custom || process.env.RARA_URL || DEFAULT_RARA_URL, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({

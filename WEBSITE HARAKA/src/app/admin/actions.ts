@@ -1,7 +1,7 @@
 "use server"
 
 import { revalidatePath } from "next/cache"
-import { redirect } from "next/navigation"
+import { notFound, redirect } from "next/navigation"
 import { z } from "zod"
 import {
   ALL_PERMISSIONS,
@@ -12,9 +12,11 @@ import {
 } from "@/lib/permissions"
 import { canAssignRole, canEditRole, manageableUser, visibleRoles } from "@/lib/server/access"
 import { audit, currentAdmin, loginAdmin, requireAdmin } from "@/lib/server/admin-auth"
-import { hashSecret, temporaryPassword, temporaryPin, verifySecret } from "@/lib/server/crypto"
+import { hashSecret, memberPassword, temporaryPassword, verifySecret } from "@/lib/server/crypto"
 import { db } from "@/lib/server/db"
+import { sendMail, welcomeMail } from "@/lib/server/mail"
 import { endAdminSession, startAdminSession } from "@/lib/server/session"
+import { canStoreSecrets, getSettings, saveSettings } from "@/lib/server/settings"
 
 // Setiap fungsi di file ini bisa dipanggil langsung lewat HTTP (misalnya dari Burp), jadi masing-masing
 // memeriksa sesi, izin, dan bentuk inputnya sendiri. Jangan percaya apa pun dari browser.
@@ -174,20 +176,94 @@ export async function updateMemberAction(_: FormState, form: FormData): Promise<
   return { ok: true, message: "Tersimpan." }
 }
 
-export async function resetMemberPinAction(_: FormState, form: FormData): Promise<FormState> {
+export async function resetMemberPasswordAction(_: FormState, form: FormData): Promise<FormState> {
   const admin = await requireAdmin("members.edit")
   const parsed = id.safeParse(form.get("memberId"))
   if (!parsed.success) return DENIED
-  const pin = temporaryPin()
+  const password = memberPassword()
   const sql = db()
-  const [row] = await sql`UPDATE members SET pin_hash = ${await hashSecret(pin)},
-    failed_attempts = 0, locked_until = NULL WHERE id = ${parsed.data} RETURNING id`
+  const [row] = await sql`UPDATE members SET password_hash = ${await hashSecret(password)},
+    failed_attempts = 0, locked_until = NULL WHERE id = ${parsed.data} RETURNING nama, email`
   if (!row) return DENIED
   await sql`DELETE FROM member_sessions WHERE member_id = ${parsed.data}`
-  await audit(admin, "reset PIN member", `#${parsed.data}`)
-  return { ok: true, message: "PIN baru (tampil sekali):", secret: pin }
+  await sql`DELETE FROM password_resets WHERE member_id = ${parsed.data}`
+  await audit(admin, "reset password member", `#${parsed.data}`)
+  const mailError = await sendMail(
+    row.email,
+    "Password baru Haraka Brand Club",
+    welcomeMail(row.nama, row.email, password),
+  )
+  // Admin hanya melihat password kalau email gagal terkirim.
+  return mailError
+    ? { ok: true, message: "Email gagal terkirim. Sampaikan password ini ke member (tampil sekali):", secret: password }
+    : { ok: true, message: "Password baru sudah dikirim ke email member." }
 }
 
+const optionalEmail = z.union([z.literal(""), z.email("Email pengirim belum benar.")])
+
+const settingsSchema = z.object({
+  smtp_host: z.string().trim().max(200).regex(/^[a-zA-Z0-9.-]*$/, "Host SMTP hanya huruf, angka, titik, strip."),
+  smtp_port: z.string().trim().regex(/^\d{0,5}$/, "Port harus angka.").refine((v) => Number(v) <= 65535, "Port tidak valid."),
+  smtp_security: z.enum(["ssl", "starttls", "none"]),
+  smtp_user: z.string().trim().max(200),
+  smtp_password: z.string().max(200),
+  smtp_from_name: z.string().trim().max(100),
+  smtp_from_email: z.string().trim().max(120).pipe(optionalEmail),
+  sheet_url: z.string().trim().max(500).refine(
+    (v) => v === "" || v.startsWith("https://script.google.com/"),
+    "URL Google Sheet harus diawali https://script.google.com/",
+  ),
+  rara_url: z.string().trim().max(500).refine(
+    (v) => v === "" || (v.startsWith("https://") && URL.canParse(v)),
+    "URL AI Rara harus diawali https://",
+  ),
+})
+
+/** Pengaturan hanya untuk godadmin, apa pun izin role lain. */
+async function requireGod() {
+  const admin = await requireAdmin()
+  if (!admin.isGod) notFound()
+  return admin
+}
+
+export async function saveSettingsAction(_: FormState, form: FormData): Promise<FormState> {
+  const admin = await requireGod()
+  const parsed = settingsSchema.safeParse(read(form))
+  if (!parsed.success) return invalid(parsed.error)
+  const { smtp_password, ...values } = parsed.data
+  const current = await getSettings()
+  const clear = form.get("clear_password") === "1"
+  // Password lama tidak boleh ikut terkirim ke server SMTP yang baru diganti.
+  const moved = values.smtp_host !== current.smtp_host || values.smtp_user !== current.smtp_user
+  if (moved && current.smtp_password && !smtp_password && !clear) {
+    return { message: "Host atau user SMTP berubah. Isi ulang password SMTP-nya." }
+  }
+  if (smtp_password && !canStoreSecrets()) {
+    return { message: "APP_SECRET belum diatur di server, password belum bisa disimpan." }
+  }
+  await saveSettings({
+    ...values,
+    ...(clear ? { smtp_password: "" } : smtp_password ? { smtp_password } : {}),
+  })
+  await audit(admin, "ubah pengaturan")
+  revalidatePath("/admin/settings")
+  return { ok: true, message: "Pengaturan tersimpan." }
+}
+
+export async function testMailAction(_: FormState, form: FormData): Promise<FormState> {
+  const admin = await requireGod()
+  const parsed = z.string().trim().max(120).pipe(z.email()).safeParse(form.get("to"))
+  if (!parsed.success) return { message: "Isi alamat email tujuan tes." }
+  const error = await sendMail(
+    parsed.data,
+    "Tes SMTP Haraka Brand Club",
+    "Kalau email ini sampai, pengaturan SMTP sudah benar.",
+  )
+  await audit(admin, "tes SMTP", parsed.data)
+  return error
+    ? { message: `Gagal mengirim: ${error}` }
+    : { ok: true, message: "Email tes terkirim. Cek kotak masuk atau spam." }
+}
 export async function updateOrderAction(form: FormData) {
   const admin = await requireAdmin("orders.update")
   const parsed = z.object({ orderId: id, status: z.enum(ORDER_STATUSES) }).safeParse(read(form))

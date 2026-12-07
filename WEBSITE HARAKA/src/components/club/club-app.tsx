@@ -3,100 +3,130 @@
 import { FormEvent, useEffect, useState } from "react"
 import { MemberArea } from "@/components/club/member-area"
 import { SignupForm, fieldClass, labelClass } from "@/components/club/signup-form"
-import {
-  CS_NUMBER,
-  Member,
-  hasMemberHint,
-  memberAuth,
-  normalizeWa,
-  setMemberHint,
-} from "@/lib/club"
+import { Member, hasMemberHint, memberAuth, setMemberHint } from "@/lib/club"
 
-function LoginForm({ onLogin }: { onLogin: (member: Member) => void }) {
-  const [error, setError] = useState("")
+const submitClass =
+  "bg-gold-warm text-navy hover:bg-gold-deep min-h-13 w-full rounded-full font-sans text-base font-extrabold transition-colors hover:text-white disabled:cursor-wait disabled:opacity-60"
+
+/** Satu form untuk masuk, lupa password, dan membuat password baru dari link email. */
+function AccessForm({
+  mode,
+  token,
+  onMode,
+  onLogin,
+}: {
+  mode: "masuk" | "lupa" | "reset"
+  token: string
+  onMode: (mode: "masuk" | "lupa") => void
+  onLogin: (member: Member) => void
+}) {
+  const [result, setResult] = useState<{ ok: boolean; text: string }>()
   const [sending, setSending] = useState(false)
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (sending) return
     const data = new FormData(event.currentTarget)
+    const email = String(data.get("email") ?? "")
+    const password = String(data.get("password") ?? "")
     setSending(true)
-    const res = await memberAuth({
-      action: "login",
-      wa: normalizeWa(String(data.get("wa") ?? "")),
-      pin: String(data.get("pin") ?? ""),
-    })
+    const res = await memberAuth(
+      mode === "masuk"
+        ? { action: "login", email, password }
+        : mode === "lupa"
+          ? { action: "forgot", email }
+          : { action: "reset", token, password },
+    )
     setSending(false)
-    if (!res.ok || !res.member) {
-      setError(res.error ?? "Belum bisa masuk. Coba lagi.")
+    if (res.ok && res.member) {
+      setMemberHint(true)
+      onLogin(res.member)
       return
     }
-    setMemberHint(true)
-    onLogin(res.member)
+    setResult({ ok: res.ok, text: res.message ?? res.error ?? "Belum berhasil. Coba lagi." })
+  }
+
+  const titles = {
+    masuk: "Masuk member area",
+    lupa: "Lupa password",
+    reset: "Buat password baru",
   }
 
   return (
     <form onSubmit={submit} className="text-ink-900 rounded-2xl bg-white p-6 sm:p-8">
-      <h3 className="mb-5 font-sans text-xl font-extrabold">Masuk member area</h3>
-      <label htmlFor="login-wa" className={labelClass}>
-        Nomor WhatsApp
-      </label>
-      <input
-        id="login-wa"
-        name="wa"
-        type="tel"
-        autoComplete="username"
-        placeholder="08xxxxxxxxxx"
-        required
-        className={`${fieldClass} mb-4`}
-      />
-      <label htmlFor="login-pin" className={labelClass}>
-        PIN 6 angka
-      </label>
-      <input
-        id="login-pin"
-        name="pin"
-        type="password"
-        inputMode="numeric"
-        autoComplete="current-password"
-        maxLength={6}
-        required
-        className={`${fieldClass} mb-5`}
-      />
-      <button
-        type="submit"
-        disabled={sending}
-        className="bg-gold-warm text-navy hover:bg-gold-deep min-h-13 w-full rounded-full font-sans text-base font-extrabold transition-colors hover:text-white disabled:cursor-wait disabled:opacity-60"
-      >
-        {sending ? "Memeriksa..." : "Masuk"}
+      <h3 className="mb-5 font-sans text-xl font-extrabold">{titles[mode]}</h3>
+      {mode !== "reset" && (
+        <label className={`${labelClass} mb-4`}>
+          Email
+          <input
+            name="email"
+            type="email"
+            autoComplete="username"
+            placeholder="nama@email.com"
+            required
+            maxLength={120}
+            className={`${fieldClass} mt-1.5`}
+          />
+        </label>
+      )}
+      {mode !== "lupa" && (
+        <label className={`${labelClass} mb-5`}>
+          {mode === "reset" ? "Password baru (minimal 8, huruf dan angka)" : "Password"}
+          <input
+            name="password"
+            type="password"
+            autoComplete={mode === "reset" ? "new-password" : "current-password"}
+            required
+            maxLength={128}
+            className={`${fieldClass} mt-1.5`}
+          />
+        </label>
+      )}
+      <button type="submit" disabled={sending} className={submitClass}>
+        {sending
+          ? "Memproses..."
+          : mode === "masuk"
+            ? "Masuk"
+            : mode === "lupa"
+              ? "Kirim link ke email"
+              : "Simpan dan masuk"}
       </button>
-      {error && (
-        <p role="alert" className="text-error mt-3 text-center font-sans text-sm">
-          {error}
+      {result && (
+        <p
+          role="status"
+          className={`mt-3 text-center font-sans text-sm ${result.ok ? "text-gold-deep" : "text-error"}`}
+        >
+          {result.text}
         </p>
       )}
-      <p className="text-ink-500 mt-3 text-center font-sans text-xs">
-        Lupa PIN?{" "}
-        <a
-          href={`https://wa.me/${CS_NUMBER}?text=${encodeURIComponent("Halo, saya lupa PIN Haraka Brand Club.")}`}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="text-gold-deep font-bold underline"
-        >
-          Minta reset ke CS
-        </a>
-      </p>
+      <button
+        type="button"
+        onClick={() => onMode(mode === "masuk" ? "lupa" : "masuk")}
+        className="text-gold-deep mt-3 block min-h-10 w-full text-center font-sans text-sm font-bold underline"
+      >
+        {mode === "masuk" ? "Lupa password?" : "Kembali ke halaman masuk"}
+      </button>
     </form>
   )
 }
 
 export function ClubApp() {
   const [member, setMember] = useState<Member | null>()
-  const [tab, setTab] = useState<"daftar" | "masuk">("daftar")
+  const [mode, setMode] = useState<"daftar" | "masuk" | "lupa" | "reset">("daftar")
+  const [token, setToken] = useState("")
 
   useEffect(() => {
+    const reset = window.location.hash.match(/^#reset=([\w-]{20,100})$/)?.[1]
+    if (reset) {
+      // Buang token dari address bar supaya tidak tertinggal di riwayat.
+      window.history.replaceState(null, "", window.location.pathname)
+      setToken(reset)
+      setMode("reset")
+      setMember(null)
+      return
+    }
     const wantsLogin = new URLSearchParams(window.location.search).has("masuk")
-    if (wantsLogin || hasMemberHint()) setTab("masuk")
+    if (wantsLogin || hasMemberHint()) setMode("masuk")
     fetch("/api/club/auth")
       .then((res) => res.json())
       .then((data) => setMember(data.member ?? null))
@@ -119,27 +149,34 @@ export function ClubApp() {
             Haraka Brand Club
           </h1>
           <p className="text-ink-300 mb-6 text-center font-sans text-base">
-            {tab === "daftar"
+            {mode === "daftar"
               ? "Daftar gratis untuk membuka Paket Calon Juragan Skincare."
-              : "Masuk pakai nomor WhatsApp dan PIN kamu."}
+              : "Masuk pakai email dan password kamu."}
           </p>
           <div className="mx-auto mb-5 flex w-fit rounded-full bg-white/10 p-1" role="tablist">
-            {(["daftar", "masuk"] as const).map((key) => (
-              <button
-                key={key}
-                type="button"
-                role="tab"
-                aria-selected={tab === key}
-                onClick={() => setTab(key)}
-                className={`min-h-11 rounded-full px-6 font-sans text-sm font-extrabold ${
-                  tab === key ? "bg-gold-warm text-navy" : "text-white"
-                }`}
-              >
-                {key === "daftar" ? "Daftar baru" : "Sudah daftar"}
-              </button>
-            ))}
+            {(["daftar", "masuk"] as const).map((key) => {
+              const active = key === "daftar" ? mode === "daftar" : mode !== "daftar"
+              return (
+                <button
+                  key={key}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => setMode(key)}
+                  className={`min-h-11 rounded-full px-6 font-sans text-sm font-extrabold ${
+                    active ? "bg-gold-warm text-navy" : "text-white"
+                  }`}
+                >
+                  {key === "daftar" ? "Daftar baru" : "Sudah daftar"}
+                </button>
+              )
+            })}
           </div>
-          {tab === "daftar" ? <SignupForm onRegistered={enter} /> : <LoginForm onLogin={enter} />}
+          {mode === "daftar" ? (
+            <SignupForm onRegistered={enter} />
+          ) : (
+            <AccessForm key={mode} mode={mode} token={token} onMode={setMode} onLogin={enter} />
+          )}
         </div>
       </section>
     )
@@ -151,7 +188,7 @@ export function ClubApp() {
       onChange={setMember}
       onLogout={async () => {
         await memberAuth({ action: "logout" })
-        setTab("masuk")
+        setMode("masuk")
         setMember(null)
         window.scrollTo(0, 0)
       }}

@@ -27,6 +27,7 @@ const total = (rows: readonly { total?: number }[]) => rows[0]?.total ?? 0
 export type MemberRow = {
   id: number
   nama: string
+  email: string
   wa: string
   kota: string
   produk: string
@@ -40,10 +41,10 @@ export async function listMembers({ page, q, filter }: ListParams) {
   const sql = db()
   const term = likeTerm(q)
   const rows = await sql<MemberRow[]>`
-    SELECT id, nama, wa, kota, produk, budget, follow_up, created_at, count(*) OVER()::int AS total
+    SELECT id, nama, email, wa, kota, produk, budget, follow_up, created_at, count(*) OVER()::int AS total
     FROM members
     WHERE true
-    ${q ? sql`AND (nama ILIKE ${term} OR wa ILIKE ${term} OR kota ILIKE ${term})` : sql``}
+    ${q ? sql`AND (nama ILIKE ${term} OR email ILIKE ${term} OR wa ILIKE ${term} OR kota ILIKE ${term})` : sql``}
     ${filter ? sql`AND follow_up = ${filter}` : sql``}
     ORDER BY created_at DESC, id DESC
     LIMIT ${PAGE_SIZE} OFFSET ${offset(page)}`
@@ -52,14 +53,14 @@ export async function listMembers({ page, q, filter }: ListParams) {
 
 export function exportMembers() {
   return db()`
-    SELECT created_at, nama, wa, kota, produk, budget, status, follow_up, sumber, konten, ref, cs_note
+    SELECT created_at, nama, email, wa, kota, produk, budget, status, follow_up, sumber, konten, ref, cs_note
     FROM members ORDER BY created_at DESC, id DESC LIMIT 20000`
 }
 
 export async function memberDetail(memberId: number) {
   const sql = db()
   const [member] = await sql`
-    SELECT id, nama, wa, kota, produk, budget, status, sumber, konten, ref, follow_up, cs_note,
+    SELECT id, nama, email, wa, kota, produk, budget, status, sumber, konten, ref, follow_up, cs_note,
            created_at, last_login_at
     FROM members WHERE id = ${memberId}`
   if (!member) return null

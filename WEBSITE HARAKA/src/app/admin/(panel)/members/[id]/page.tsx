@@ -6,7 +6,7 @@ import { rupiah } from "@/lib/club"
 import { MEMBER_STATUSES } from "@/lib/permissions"
 import { requireAdmin } from "@/lib/server/admin-auth"
 import { memberDetail } from "@/lib/server/admin-data"
-import { resetMemberPinAction, updateMemberAction } from "../../../actions"
+import { resetMemberPasswordAction, updateMemberAction } from "../../../actions"
 
 export default async function MemberPage({ params }: { params: Promise<{ id: string }> }) {
   const admin = await requireAdmin("members.view")
@@ -17,6 +17,7 @@ export default async function MemberPage({ params }: { params: Promise<{ id: str
   const { member, orders, activities } = data
 
   const facts: [string, string][] = [
+    ["Email", member.email],
     ["WhatsApp", member.wa],
     ["Kota", member.kota || "-"],
     ["Minat produk", member.produk],
@@ -80,9 +81,9 @@ export default async function MemberPage({ params }: { params: Promise<{ id: str
               </label>
               <SubmitButton className={btn}>Simpan</SubmitButton>
             </ActionForm>
-            <ActionForm action={resetMemberPinAction} className="mt-3 flex flex-col gap-2">
+            <ActionForm action={resetMemberPasswordAction} className="mt-3 flex flex-col gap-2">
               <input type="hidden" name="memberId" value={member.id} />
-              <SubmitButton className={btnGhost}>Reset PIN member</SubmitButton>
+              <SubmitButton className={btnGhost}>Reset password member</SubmitButton>
             </ActionForm>
           </div>
         )}

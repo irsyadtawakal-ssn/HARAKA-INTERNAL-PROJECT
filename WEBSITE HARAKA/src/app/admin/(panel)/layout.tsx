@@ -16,9 +16,11 @@ const NAV: (NavItem & { permission: Permission })[] = [
 
 export default async function PanelLayout({ children }: { children: React.ReactNode }) {
   const admin = await requireAdmin()
-  const nav = NAV.filter((item) => admin.permissions.has(item.permission)).map(
+  const nav: NavItem[] = NAV.filter((item) => admin.permissions.has(item.permission)).map(
     ({ permission: _permission, ...item }) => item,
   )
+  // Di luar sistem izin: hanya godadmin, tidak bisa diberikan ke role lain.
+  if (admin.isGod) nav.push({ href: "/admin/settings", label: "Pengaturan API", icon: "settings" })
   return (
     <AdminShell nav={nav} user={{ name: admin.name, role: admin.roleName }} logout={logoutAction}>
       {children}

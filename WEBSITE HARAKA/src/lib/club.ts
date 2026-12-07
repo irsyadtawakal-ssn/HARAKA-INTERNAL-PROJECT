@@ -12,6 +12,7 @@ const MEMBER_HINT = "hbc_member"
 
 export type Member = {
   nama: string
+  email: string
   wa: string
   kota: string
   produk: string
@@ -210,12 +211,9 @@ export function waLink(lines: string[]) {
   return `https://wa.me/${CS_NUMBER}?text=${encodeURIComponent(lines.join("\n"))}`
 }
 
-export function pinProblem(pin: string, wa: string): string {
-  if (!/^\d{6}$/.test(pin)) return "PIN harus 6 angka."
-  if (/^(\d)\1{5}$/.test(pin) || "01234567890".includes(pin) || "09876543210".includes(pin)) {
-    return "PIN terlalu mudah ditebak."
-  }
-  if (wa.endsWith(pin)) return "PIN jangan sama dengan ujung nomor WhatsApp."
+export function passwordProblem(password: string): string {
+  if (password.length < 8) return "Password minimal 8 karakter."
+  if (!/[a-zA-Z]/.test(password) || !/\d/.test(password)) return "Password harus berisi huruf dan angka."
   return ""
 }
 
@@ -241,6 +239,9 @@ export type ApiResult = {
   ok: boolean
   error?: string
   member?: Member | null
+  /** Hanya terisi kalau email data login gagal terkirim. */
+  password?: string
+  message?: string
   sampel?: Member["sampel"]
 }
 
@@ -259,7 +260,7 @@ async function post(url: string, body: object): Promise<ApiResult> {
   }
 }
 
-/** Daftar, masuk, dan keluar. */
+/** Daftar, masuk, keluar, dan urusan password. */
 export const memberAuth = (body: object) => post("/api/club/auth", body)
 
 /** Satu tindakan member (pesan sampel, minta ditelepon, dan lainnya). */

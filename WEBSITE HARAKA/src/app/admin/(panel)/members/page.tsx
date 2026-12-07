@@ -22,7 +22,7 @@ async function Rows({ params }: { params: ListParams }) {
   return (
     <>
       <Table
-        head={["Nama", "WhatsApp", "Minat", "Budget", "Status", "Daftar"]}
+        head={["Nama", "Kontak", "Minat", "Budget", "Status", "Daftar"]}
         empty="Belum ada member yang cocok."
         count={rows.length}
       >
@@ -34,7 +34,10 @@ async function Rows({ params }: { params: ListParams }) {
               </Link>
               <div className="text-ink-500 text-xs">{m.kota}</div>
             </td>
-            <td className="whitespace-nowrap">{m.wa}</td>
+            <td className="whitespace-nowrap">
+              {m.wa}
+              <div className="text-ink-500 text-xs">{m.email}</div>
+            </td>
             <td>{m.produk}</td>
             <td className="whitespace-nowrap">{m.budget}</td>
             <td>
@@ -66,7 +69,7 @@ export default async function MembersPage({
           </a>
         )}
       </PageHeader>
-      <Filters path={PATH} params={params} placeholder="Nama, nomor, atau kota" options={MEMBER_STATUSES} />
+      <Filters path={PATH} params={params} placeholder="Nama, email, nomor, atau kota" options={MEMBER_STATUSES} />
       <Suspense key={JSON.stringify(params)} fallback={<Skeleton />}>
         <Rows params={params} />
       </Suspense>

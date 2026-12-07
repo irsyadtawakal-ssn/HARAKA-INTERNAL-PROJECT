@@ -53,13 +53,14 @@ CREATE TABLE IF NOT EXISTS audit_logs (
 
 CREATE TABLE IF NOT EXISTS members (
   id serial PRIMARY KEY,
-  wa text NOT NULL UNIQUE,
+  email text NOT NULL UNIQUE,
+  wa text NOT NULL,
   nama text NOT NULL,
   kota text NOT NULL DEFAULT '',
   produk text NOT NULL DEFAULT '',
   budget text NOT NULL DEFAULT '',
   status text NOT NULL DEFAULT '',
-  pin_hash text NOT NULL,
+  password_hash text NOT NULL,
   sumber text NOT NULL DEFAULT '',
   konten text NOT NULL DEFAULT '',
   ref text NOT NULL DEFAULT '',
@@ -74,6 +75,20 @@ CREATE INDEX IF NOT EXISTS members_created ON members (created_at DESC, id DESC)
 CREATE INDEX IF NOT EXISTS members_follow_up ON members (follow_up, created_at DESC);
 CREATE INDEX IF NOT EXISTS members_nama_trgm ON members USING gin (nama gin_trgm_ops);
 CREATE INDEX IF NOT EXISTS members_wa_trgm ON members USING gin (wa gin_trgm_ops);
+CREATE INDEX IF NOT EXISTS members_email_trgm ON members USING gin (email gin_trgm_ops);
+
+CREATE TABLE IF NOT EXISTS password_resets (
+  token_hash text PRIMARY KEY,
+  member_id integer NOT NULL REFERENCES members(id) ON DELETE CASCADE,
+  expires_at timestamptz NOT NULL
+);
+CREATE INDEX IF NOT EXISTS password_resets_member ON password_resets (member_id);
+
+CREATE TABLE IF NOT EXISTS settings (
+  key text PRIMARY KEY,
+  value text NOT NULL DEFAULT '',
+  updated_at timestamptz NOT NULL DEFAULT now()
+);
 CREATE INDEX IF NOT EXISTS members_kota_trgm ON members USING gin (kota gin_trgm_ops);
 
 CREATE TABLE IF NOT EXISTS member_sessions (
@@ -156,4 +171,5 @@ export async function migrate() {
 
   await sql`DELETE FROM admin_sessions WHERE expires_at < now()`
   await sql`DELETE FROM member_sessions WHERE expires_at < now()`
+  await sql`DELETE FROM password_resets WHERE expires_at < now()`
 }

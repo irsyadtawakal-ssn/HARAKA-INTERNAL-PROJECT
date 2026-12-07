@@ -1,11 +1,11 @@
 import type { Member } from "@/lib/club"
 import { db } from "./db"
 
-/** Hanya kolom yang boleh dilihat member sendiri. PIN, catatan CS, dan id tidak pernah dikirim. */
+/** Hanya kolom yang boleh dilihat member sendiri. Hash password, catatan CS, dan id tidak pernah dikirim. */
 export async function memberProfile(memberId: number): Promise<Member | null> {
   const sql = db()
   const [row] = await sql<Member[]>`
-    SELECT nama, wa, kota, produk, budget, status, sumber, konten, ref
+    SELECT nama, email, wa, kota, produk, budget, status, sumber, konten, ref
     FROM members WHERE id = ${memberId}`
   if (!row) return null
   const [order] = await sql`

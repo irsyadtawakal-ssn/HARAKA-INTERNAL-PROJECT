@@ -12,6 +12,7 @@ import {
   Menu,
   PhoneCall,
   ScrollText,
+  Settings,
   ShieldCheck,
   UserCog,
   Users,
@@ -27,6 +28,7 @@ const ICONS = {
   users: UserCog,
   roles: ShieldCheck,
   audit: ScrollText,
+  settings: Settings,
 }
 
 export type NavItem = { href: string; label: string; icon: keyof typeof ICONS }

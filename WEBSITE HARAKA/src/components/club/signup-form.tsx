@@ -9,7 +9,6 @@ import {
   isValidWa,
   memberAuth,
   normalizeWa,
-  pinProblem,
   setMemberHint,
 } from "@/lib/club"
 import { trackCompleteRegistration, trackLead } from "@/lib/facebook-pixel"
@@ -19,7 +18,9 @@ export const fieldClass =
 export const labelClass = "text-ink-900 mb-1.5 block font-sans text-sm font-bold"
 
 export function SignupForm({ onRegistered }: { onRegistered: (member: Member) => void }) {
-  const [errors, setErrors] = useState<{ nama?: string; wa?: string; pin?: string; kirim?: string }>({})
+  const [errors, setErrors] = useState<{ nama?: string; email?: string; wa?: string; kirim?: string }>({})
+  // Hanya terisi kalau email data login gagal terkirim.
+  const [fallback, setFallback] = useState<{ member: Member; password: string }>()
   const [sending, setSending] = useState(false)
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -31,17 +32,18 @@ export function SignupForm({ onRegistered }: { onRegistered: (member: Member) =>
 
     const nama = get("nama")
     const wa = normalizeWa(get("wa"))
-    const pin = get("pin")
+    const email = get("email").toLowerCase()
     const next = {
-      pin: pinProblem(pin, wa) || undefined,
+      email: /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? undefined : "Alamat email belum benar.",
       nama: nama.length > 1 ? undefined : "Nama belum diisi.",
       wa: isValidWa(wa) ? undefined : "Nomor WhatsApp belum benar.",
     }
     setErrors(next)
-    if (next.nama || next.wa || next.pin) return
+    if (next.nama || next.email || next.wa) return
 
     const profile = {
       nama,
+      email,
       wa,
       kota: get("kota"),
       produk: get("produk"),
@@ -53,7 +55,7 @@ export function SignupForm({ onRegistered }: { onRegistered: (member: Member) =>
     }
 
     setSending(true)
-    const res = await memberAuth({ ...profile, action: "register", pin, website: get("website") })
+    const res = await memberAuth({ ...profile, action: "register", website: get("website") })
     setSending(false)
     // Jangan masuk member area kalau data belum tersimpan, supaya lead tidak hilang diam-diam.
     if (!res.ok || !res.member) {
@@ -63,7 +65,33 @@ export function SignupForm({ onRegistered }: { onRegistered: (member: Member) =>
     setMemberHint(true)
     trackLead()
     trackCompleteRegistration()
+    if (res.password) {
+      setFallback({ member: res.member, password: res.password })
+      return
+    }
     onRegistered(res.member)
+  }
+
+  if (fallback) {
+    return (
+      <div className="text-ink-900 rounded-2xl bg-white p-6 text-center sm:p-8">
+        <h3 className="font-sans text-xl font-extrabold">Simpan password kamu</h3>
+        <p className="text-ink-500 mt-2 font-sans text-sm">
+          Email data login belum bisa dikirim. Catat password ini, hanya tampil sekali. Login pakai
+          email {fallback.member.email}.
+        </p>
+        <code className="bg-gold-pale text-navy mt-4 block rounded-xl p-4 text-lg font-bold break-all select-all">
+          {fallback.password}
+        </code>
+        <button
+          type="button"
+          onClick={() => onRegistered(fallback.member)}
+          className="bg-gold-warm text-navy mt-4 min-h-12 w-full rounded-full font-sans text-base font-extrabold"
+        >
+          Sudah saya simpan, lanjut
+        </button>
+      </div>
+    )
   }
 
   return (
@@ -88,6 +116,26 @@ export function SignupForm({ onRegistered }: { onRegistered: (member: Member) =>
       </div>
 
       <div className="mb-4">
+        <label htmlFor="club-email" className={labelClass}>
+          Email
+        </label>
+        <input
+          id="club-email"
+          name="email"
+          type="email"
+          autoComplete="email"
+          placeholder="nama@email.com"
+          className={fieldClass}
+          aria-invalid={!!errors.email}
+          aria-describedby="club-email-help"
+        />
+        <p id="club-email-help" className="text-ink-500 mt-1 font-sans text-xs">
+          Data login kamu dikirim ke email ini.
+        </p>
+        {errors.email && <p className="text-error mt-1 font-sans text-sm">{errors.email}</p>}
+      </div>
+
+      <div className="mb-4">
         <label htmlFor="club-wa" className={labelClass}>
           Nomor WhatsApp
         </label>
@@ -102,27 +150,6 @@ export function SignupForm({ onRegistered }: { onRegistered: (member: Member) =>
           aria-invalid={!!errors.wa}
         />
         {errors.wa && <p className="text-error mt-1 font-sans text-sm">{errors.wa}</p>}
-      </div>
-
-      <div className="mb-4">
-        <label htmlFor="club-pin" className={labelClass}>
-          Buat PIN 6 angka
-        </label>
-        <input
-          id="club-pin"
-          name="pin"
-          type="password"
-          inputMode="numeric"
-          autoComplete="new-password"
-          maxLength={6}
-          className={fieldClass}
-          aria-invalid={!!errors.pin}
-          aria-describedby="club-pin-help"
-        />
-        <p id="club-pin-help" className="text-ink-500 mt-1 font-sans text-xs">
-          Dipakai untuk masuk lagi ke member area dari HP mana saja.
-        </p>
-        {errors.pin && <p className="text-error mt-1 font-sans text-sm">{errors.pin}</p>}
       </div>
 
       <div className="mb-4 grid gap-4 sm:grid-cols-2">
