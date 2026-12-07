@@ -1,7 +1,9 @@
 "use client"
 
 import { FormEvent, useEffect, useState } from "react"
+import { ClubWelcome } from "@/components/club/club-welcome"
 import { MemberArea } from "@/components/club/member-area"
+import { PasswordInput } from "@/components/club/password-input"
 import { SignupForm, fieldClass, labelClass } from "@/components/club/signup-form"
 import { Member, hasMemberHint, memberAuth, setMemberHint } from "@/lib/club"
 
@@ -51,10 +53,16 @@ function AccessForm({
     lupa: "Lupa password",
     reset: "Buat password baru",
   }
+  const intros = {
+    masuk: "Pakai email dan password yang kami kirim.",
+    lupa: "Kami kirim link ganti password ke email kamu.",
+    reset: "Setelah disimpan, kamu langsung masuk.",
+  }
 
   return (
-    <form onSubmit={submit} className="text-ink-900 rounded-2xl bg-white p-6 sm:p-8">
-      <h3 className="mb-5 font-sans text-xl font-extrabold">{titles[mode]}</h3>
+    <form onSubmit={submit} className="text-ink-900 rounded-3xl bg-white p-5 shadow-2xl sm:p-8">
+      <h3 className="font-sans text-2xl font-extrabold tracking-tight">{titles[mode]}</h3>
+      <p className="text-ink-500 mt-1 mb-6 font-sans text-sm">{intros[mode]}</p>
       {mode !== "reset" && (
         <label className={`${labelClass} mb-4`}>
           Email
@@ -72,9 +80,8 @@ function AccessForm({
       {mode !== "lupa" && (
         <label className={`${labelClass} mb-5`}>
           {mode === "reset" ? "Password baru (minimal 6, huruf dan angka)" : "Password"}
-          <input
+          <PasswordInput
             name="password"
-            type="password"
             autoComplete={mode === "reset" ? "new-password" : "current-password"}
             required
             maxLength={128}
@@ -143,45 +150,43 @@ export function ClubApp() {
 
   if (!member) {
     return (
-      <section className="bg-gold-deep min-h-screen pt-28 pb-16">
-        <div className="container-default mx-auto max-w-[640px]">
-          <h1 className="mb-2 text-center font-sans text-3xl font-extrabold text-white sm:text-4xl">
-            Haraka Brand Club
-          </h1>
-          <p className="text-ink-300 mb-6 text-center font-sans text-base">
-            {mode === "daftar"
-              ? "Daftar gratis untuk membuka Paket Calon Juragan Skincare."
-              : "Masuk pakai email dan password kamu."}
-          </p>
-          <div className="mx-auto mb-5 flex w-fit rounded-full bg-white/10 p-1" role="tablist">
-            {(["daftar", "masuk"] as const).map((key) => {
-              const active = key === "daftar" ? mode === "daftar" : mode !== "daftar"
-              return (
-                <button
-                  key={key}
-                  type="button"
-                  role="tab"
-                  aria-selected={active}
-                  onClick={() => setMode(key)}
-                  className={`min-h-11 rounded-full px-6 font-sans text-sm font-extrabold ${
-                    active ? "bg-gold-warm text-navy" : "text-white"
-                  }`}
-                >
-                  {key === "daftar" ? "Daftar baru" : "Sudah daftar"}
-                </button>
-              )
-            })}
+      <section className="bg-navy relative min-h-screen overflow-clip pt-24 pb-16 lg:pt-32">
+        <div aria-hidden className="bg-gold-warm/15 absolute -top-32 -right-24 size-[28rem] rounded-full blur-3xl" />
+        <div aria-hidden className="bg-gold-deep/60 absolute -bottom-40 -left-32 size-[32rem] rounded-full blur-3xl" />
+        <div className="relative mx-auto grid max-w-6xl items-start gap-7 px-4 sm:px-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,32rem)] lg:gap-14">
+          <div className="lg:sticky lg:top-32">
+            <ClubWelcome joining={mode === "daftar"} />
           </div>
-          {mode === "daftar" ? (
-            <SignupForm onRegistered={enter} />
-          ) : (
-            <AccessForm key={mode} mode={mode} token={token} onMode={setMode} onLogin={enter} />
-          )}
+          <div className="mx-auto w-full max-w-lg">
+            <div className="mb-4 grid grid-cols-2 gap-1 rounded-full border border-white/10 bg-white/10 p-1" role="tablist">
+              {(["daftar", "masuk"] as const).map((key) => {
+                const active = key === "daftar" ? mode === "daftar" : mode !== "daftar"
+                return (
+                  <button
+                    key={key}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => setMode(key)}
+                    className={`min-h-11 rounded-full font-sans text-sm font-extrabold transition ${
+                      active ? "bg-gold-warm text-navy shadow" : "text-white hover:bg-white/10"
+                    }`}
+                  >
+                    {key === "daftar" ? "Daftar baru" : "Sudah daftar"}
+                  </button>
+                )
+              })}
+            </div>
+            {mode === "daftar" ? (
+              <SignupForm onRegistered={enter} />
+            ) : (
+              <AccessForm key={mode} mode={mode} token={token} onMode={setMode} onLogin={enter} />
+            )}
+          </div>
         </div>
       </section>
     )
   }
-
   return (
     <MemberArea
       member={member}

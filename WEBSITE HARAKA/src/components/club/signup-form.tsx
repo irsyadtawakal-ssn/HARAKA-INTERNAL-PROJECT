@@ -11,11 +11,10 @@ import {
   normalizeWa,
   setMemberHint,
 } from "@/lib/club"
+import { fieldClass, labelClass } from "@/components/club/field-styles"
 import { trackCompleteRegistration, trackLead } from "@/lib/facebook-pixel"
 
-export const fieldClass =
-  "border-border text-ink-900 focus:border-gold-deep focus:ring-gold-warm min-h-12 w-full rounded-lg border bg-white px-3 font-sans text-base outline-none focus:ring-2"
-export const labelClass = "text-ink-900 mb-1.5 block font-sans text-sm font-bold"
+export { fieldClass, labelClass }
 
 export function SignupForm({ onRegistered }: { onRegistered: (member: Member) => void }) {
   const [errors, setErrors] = useState<{ nama?: string; email?: string; wa?: string; kirim?: string }>({})
@@ -74,7 +73,7 @@ export function SignupForm({ onRegistered }: { onRegistered: (member: Member) =>
 
   if (fallback) {
     return (
-      <div className="text-ink-900 rounded-2xl bg-white p-6 text-center sm:p-8">
+      <div className="text-ink-900 rounded-3xl bg-white p-6 text-center shadow-2xl sm:p-8">
         <h3 className="font-sans text-xl font-extrabold">Simpan password kamu</h3>
         <p className="text-ink-500 mt-2 font-sans text-sm">
           Email data login belum bisa dikirim. Catat password ini, hanya tampil sekali. Login pakai
@@ -95,9 +94,9 @@ export function SignupForm({ onRegistered }: { onRegistered: (member: Member) =>
   }
 
   return (
-    <form onSubmit={submit} noValidate className="text-ink-900 rounded-2xl bg-white p-6 sm:p-8">
-      <h3 className="font-sans text-xl font-extrabold">Ambil paket gratisnya</h3>
-      <p className="text-ink-500 mt-1 mb-5 font-sans text-sm">
+    <form onSubmit={submit} noValidate className="text-ink-900 rounded-3xl bg-white p-5 shadow-2xl sm:p-8">
+      <h3 className="font-sans text-2xl font-extrabold tracking-tight">Ambil paket gratisnya</h3>
+      <p className="text-ink-500 mt-1 mb-6 font-sans text-sm">
         Isi 1 menit, langsung masuk member area.
       </p>
 
@@ -188,7 +187,7 @@ export function SignupForm({ onRegistered }: { onRegistered: (member: Member) =>
           {STATUSES.map((status, i) => (
             <label
               key={status}
-              className="border-border has-checked:border-gold-deep has-checked:bg-gold-pale has-focus-visible:ring-gold-warm flex min-h-11 cursor-pointer items-center rounded-full border px-4 font-sans text-sm font-semibold has-focus-visible:ring-2"
+              className="border-ink-900/15 hover:border-gold-deep has-checked:border-gold-deep has-checked:bg-gold-deep has-focus-visible:ring-gold-warm flex min-h-11 cursor-pointer items-center rounded-full border px-4 font-sans text-sm font-semibold transition has-checked:text-white has-focus-visible:ring-2"
             >
               <input
                 type="radio"
@@ -210,7 +209,7 @@ export function SignupForm({ onRegistered }: { onRegistered: (member: Member) =>
       <button
         type="submit"
         disabled={sending}
-        className="bg-gold-warm text-navy hover:bg-gold-deep min-h-13 w-full rounded-full font-sans text-base font-extrabold transition-colors hover:text-white disabled:cursor-wait disabled:opacity-60"
+        className="bg-gold-warm text-navy hover:bg-gold-deep shadow-gold-warm/40 min-h-13 w-full rounded-full font-sans text-base font-extrabold shadow-lg transition hover:text-white disabled:cursor-wait disabled:opacity-60"
       >
         {sending ? "Mengirim..." : "Ambil Paket Gratisnya"}
       </button>
