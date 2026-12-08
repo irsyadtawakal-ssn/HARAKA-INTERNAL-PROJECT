@@ -1,5 +1,23 @@
 "use client"
 
+import {
+  Bubbles,
+  Calculator,
+  Check,
+  Droplet,
+  Droplets,
+  FlaskConical,
+  Grip,
+  ListChecks,
+  LucideIcon,
+  Pipette,
+  Smile,
+  SoapDispenserDroplet,
+  Sparkles,
+  SprayCan,
+  Sun,
+  Waves,
+} from "lucide-react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { ReactNode, useState } from "react"
@@ -34,6 +52,40 @@ const errorText = "text-error mt-2 font-sans text-sm"
 
 const TARGET_PRICE = 100_000
 const SAMPLE_QTY = 1_000
+
+const PRODUCT_ICONS: Record<string, LucideIcon> = {
+  Serum: Pipette,
+  Sunscreen: Sun,
+  "Facial wash": Bubbles,
+  Moisturizer: Droplet,
+  Toner: Droplets,
+  "Masker wajah": Smile,
+  "Body lotion": SoapDispenserDroplet,
+  "Body scrub": Grip,
+  Parfum: SprayCan,
+  "Hair care": Waves,
+}
+
+const NEXT_STEPS = [
+  {
+    href: "/club/analisa",
+    title: "Hitung untungnya",
+    text: "Atur jumlah dan harga jual di Analisa produk.",
+    Icon: Calculator,
+  },
+  {
+    href: "/club/sampel",
+    title: "Pesan sampel",
+    text: "Coba tekstur dan wanginya dulu, Rp500.000 per sampel.",
+    Icon: FlaskConical,
+  },
+  {
+    href: "/club/ceklist",
+    title: "Siapkan produksi",
+    text: "Nama brand, kemasan, dan dokumen sebelum produksi.",
+    Icon: ListChecks,
+  },
+]
 
 function Page({ title, intro, children }: { title: string; intro?: string; children: ReactNode }) {
   return (
@@ -155,21 +207,33 @@ export function ProductsView() {
   return (
     <Page title="Pilih skincare yang mau kamu buat" intro="Boleh pilih lebih dari satu.">
       <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
-        {PRODUCTS.map((p) => (
-          <label
-            key={p.name}
-            className="border-border has-checked:border-gold-deep has-checked:bg-gold-pale has-focus-visible:ring-gold-warm flex min-h-24 cursor-pointer flex-col gap-1 rounded-2xl border-2 bg-white p-4 has-focus-visible:ring-2"
-          >
-            <input
-              type="checkbox"
-              className="sr-only"
-              checked={picks.includes(p.name)}
-              onChange={() => toggle(p.name)}
-            />
-            <b className="text-ink-900 font-sans text-sm">{p.name}</b>
-            <small className="text-ink-500 font-sans text-xs">{p.desc}</small>
-          </label>
-        ))}
+        {PRODUCTS.map((p) => {
+          const Icon = PRODUCT_ICONS[p.name] ?? Sparkles
+          return (
+            <label
+              key={p.name}
+              className="group border-border hover:border-gold-warm has-checked:border-gold-deep has-checked:bg-gold-pale has-focus-visible:ring-gold-warm relative flex cursor-pointer flex-col gap-1 rounded-2xl border-2 bg-white p-4 transition duration-200 hover:shadow-lg has-focus-visible:ring-2 motion-safe:hover:-translate-y-0.5"
+            >
+              <input
+                type="checkbox"
+                className="sr-only"
+                checked={picks.includes(p.name)}
+                onChange={() => toggle(p.name)}
+              />
+              <span className="bg-gold-pale text-gold-deep group-has-checked:bg-navy group-has-checked:text-gold-warm mb-3 grid size-12 place-items-center rounded-2xl transition-colors">
+                <Icon className="size-6" strokeWidth={1.75} aria-hidden />
+              </span>
+              <span
+                className="border-border group-has-checked:border-gold-warm group-has-checked:bg-gold-warm group-has-checked:text-navy absolute top-3 right-3 grid size-6 place-items-center rounded-full border-2 bg-white text-transparent transition-colors"
+                aria-hidden
+              >
+                <Check className="size-3.5" strokeWidth={3.5} />
+              </span>
+              <b className="text-ink-900 font-sans text-sm">{p.name}</b>
+              <small className="text-ink-500 font-sans text-xs">{p.desc}</small>
+            </label>
+          )
+        })}
       </div>
 
       <div className="bg-navy mt-4 flex flex-wrap items-center justify-between gap-4 rounded-2xl p-5 text-white">
@@ -188,7 +252,7 @@ export function ProductsView() {
         </div>
         <button
           type="button"
-          className={buttonGold}
+          className={`${buttonGold} disabled:pointer-events-none disabled:opacity-50`}
           disabled={!picks.length}
           onClick={() => {
             setShowTable(true)
@@ -243,6 +307,28 @@ export function ProductsView() {
           </table>
         </div>
       )}
+
+      <h2 className="text-ink-900 mt-8 font-sans text-lg font-extrabold">Setelah pilih produk</h2>
+      <ol className="mt-3 grid gap-3 md:grid-cols-3">
+        {NEXT_STEPS.map(({ href, title, text, Icon }, i) => (
+          <li key={href}>
+            <Link
+              href={href}
+              className={`${card} hover:border-gold-warm flex h-full gap-4 transition duration-200 hover:shadow-lg motion-safe:hover:-translate-y-0.5`}
+            >
+              <span className="bg-navy text-gold-warm grid size-12 shrink-0 place-items-center rounded-2xl">
+                <Icon className="size-6" strokeWidth={1.75} aria-hidden />
+              </span>
+              <span>
+                <b className="text-ink-900 block font-sans text-sm">
+                  {i + 1}. {title}
+                </b>
+                <span className="text-ink-500 mt-0.5 block font-sans text-xs">{text}</span>
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ol>
     </Page>
   )
 }
