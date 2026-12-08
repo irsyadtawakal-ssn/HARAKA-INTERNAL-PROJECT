@@ -91,7 +91,7 @@ export default async function SettingsPage() {
           )}
           {field(
             "rara_url",
-            "URL AI Rara",
+            "URL AI Pakar Kosmetik",
             "https://misskosmetik.harakaerfi.com/api/chat",
             "Kosongkan untuk memakai alamat bawaan.",
           )}

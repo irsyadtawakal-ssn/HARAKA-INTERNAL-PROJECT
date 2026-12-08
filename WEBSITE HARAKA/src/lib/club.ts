@@ -139,7 +139,7 @@ export const CHECKLIST = [
   "Rencana jualan: marketplace, reseller, atau toko sendiri",
 ]
 
-// Jawaban pasti untuk pertanyaan yang sering muncul. Pertanyaan lain diteruskan ke AI Rara.
+// Jawaban pasti untuk pertanyaan yang sering muncul. Pertanyaan lain diteruskan ke AI.
 const FAQ: [RegExp, string][] = [
   [
     /bpom|izin edar|notifikasi/i,

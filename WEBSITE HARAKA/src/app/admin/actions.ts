@@ -216,7 +216,7 @@ const settingsSchema = z.object({
   ),
   rara_url: z.string().trim().max(500).refine(
     (v) => v === "" || (v.startsWith("https://") && URL.canParse(v)),
-    "URL AI Rara harus diawali https://",
+    "URL AI Pakar Kosmetik harus diawali https://",
   ),
 })
 

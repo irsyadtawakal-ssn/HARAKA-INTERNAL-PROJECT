@@ -4,7 +4,7 @@ const GIFTS = [
   { short: "Ebook", title: "Ebook Juragan Skincare dari Nol", text: "13 halaman, dari modal sampai punya brand.", Icon: BookOpen },
   { short: "Analisa modal", title: "Analisa modal dan untung", text: "Dihitung dari produk yang kamu pilih.", Icon: Calculator },
   { short: "Produk laris", title: "Skincare terlaris", text: "Lihat produk yang lagi dicari pembeli.", Icon: TrendingUp },
-  { short: "Konsultasi", title: "Konsultasi gratis", text: "Tanya Rara atau minta ditelepon tim Haraka.", Icon: MessageCircle },
+  { short: "Konsultasi", title: "Konsultasi gratis", text: "Tanya Pakar Kosmetik Haraka Erfi atau minta ditelepon tim Haraka.", Icon: MessageCircle },
   { short: "Potongan sampel", title: "Potongan biaya sampel", text: "Khusus pendaftar awal.", Icon: Ticket },
 ]
 

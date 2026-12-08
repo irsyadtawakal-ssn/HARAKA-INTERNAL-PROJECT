@@ -9,7 +9,7 @@ const NAV: (NavItem & { permission: Permission })[] = [
   { href: "/admin/members", label: "Member", icon: "members", permission: "members.view" },
   { href: "/admin/orders", label: "Pesanan sampel", icon: "orders", badge: "orders", permission: "orders.view" },
   { href: "/admin/requests", label: "Permintaan", icon: "requests", badge: "requests", permission: "requests.view" },
-  { href: "/admin/questions", label: "Tanya Rara", icon: "questions", permission: "questions.view" },
+  { href: "/admin/questions", label: "Tanya Pakar", icon: "questions", permission: "questions.view" },
   { href: "/admin/users", label: "User", icon: "users", permission: "users.view" },
   { href: "/admin/roles", label: "Role & izin", icon: "roles", permission: "roles.view" },
   { href: "/admin/audit", label: "Log aktivitas", icon: "audit", permission: "audit.view" },

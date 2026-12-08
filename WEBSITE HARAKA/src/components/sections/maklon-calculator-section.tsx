@@ -571,7 +571,7 @@ export function MaklonCalculatorSection() {
                 className="bg-gold-deep hover:bg-navy border-gold-deep/20 group flex h-13 w-full items-center justify-center gap-2 rounded-xl border font-sans text-sm font-bold text-white shadow-md transition-all duration-200 sm:text-base"
               >
                 <Bot className="text-gold-warm h-4 w-4" />
-                Diskusikan Hitungan Ini dengan Rara
+                Diskusikan dengan Pakar Kosmetik Haraka Erfi
                 <ArrowRight className="text-gold-warm h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
               </a>
             </div>

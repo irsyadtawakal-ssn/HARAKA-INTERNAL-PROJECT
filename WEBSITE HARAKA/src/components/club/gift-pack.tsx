@@ -1,5 +1,6 @@
 "use client"
 
+import Link from "next/link"
 import { ArrowRight, Calculator, Gift, MessageCircle, Ticket, TrendingUp } from "lucide-react"
 import { DATA_PERIOD } from "@/lib/club"
 
@@ -7,21 +8,21 @@ const GIFTS = [
   {
     title: "Analisa modal dan untung",
     text: "Sudah dihitung dari produk yang kamu pilih.",
-    href: "#analisa",
+    href: "/club/analisa",
     cta: "Lihat analisa",
     Icon: Calculator,
   },
   {
     title: "Skincare terlaris bulan ini",
     text: `Data TikTok Shop ${DATA_PERIOD}.`,
-    href: "#laris",
+    href: "/club/laris",
     cta: "Lihat data",
     Icon: TrendingUp,
   },
   {
     title: "Konsultasi gratis",
-    text: "Tanya Rara kapan saja, atau minta ditelepon tim Haraka.",
-    href: "#kontak",
+    text: "Tanya Pakar Kosmetik Haraka Erfi kapan saja, atau minta ditelepon tim Haraka.",
+    href: "/club/kontak",
     cta: "Mulai konsultasi",
     Icon: MessageCircle,
   },
@@ -33,7 +34,7 @@ const arrow = "size-4 transition-transform motion-safe:group-hover:translate-x-1
 
 export function GiftPack({ onEbook }: { onEbook: () => void }) {
   return (
-    <section className="pt-10">
+    <section className="pt-6">
       <div className="bg-navy relative overflow-hidden rounded-3xl p-4 sm:p-7">
         <div
           aria-hidden
@@ -90,7 +91,7 @@ export function GiftPack({ onEbook }: { onEbook: () => void }) {
           </a>
 
           {GIFTS.map(({ title, text, href, cta, Icon }) => (
-            <a key={href} href={href} className={`${lift} flex flex-col rounded-2xl bg-white p-5`}>
+            <Link key={href} href={href} className={`${lift} flex flex-col rounded-2xl bg-white p-5`}>
               <span className="bg-gold-pale text-gold-deep grid size-11 place-items-center rounded-xl">
                 <Icon className="size-5" aria-hidden />
               </span>
@@ -101,11 +102,11 @@ export function GiftPack({ onEbook }: { onEbook: () => void }) {
               <span className="text-gold-deep mt-4 inline-flex items-center gap-1.5 font-sans text-sm font-extrabold">
                 {cta} <ArrowRight className={arrow} aria-hidden />
               </span>
-            </a>
+            </Link>
           ))}
 
           {/* Bentuk voucher: garis sobek putus-putus dan dua lekukan di sisinya. */}
-          <a href="#sampel" className={`${lift} bg-gold-warm text-navy flex flex-col rounded-2xl p-5`}>
+          <Link href="/club/sampel" className={`${lift} bg-gold-warm text-navy flex flex-col rounded-2xl p-5`}>
             <span className="bg-navy text-gold-warm grid size-11 place-items-center rounded-xl">
               <Ticket className="size-5" aria-hidden />
             </span>
@@ -122,7 +123,7 @@ export function GiftPack({ onEbook }: { onEbook: () => void }) {
                 Pesan sampel <ArrowRight className={arrow} aria-hidden />
               </span>
             </span>
-          </a>
+          </Link>
         </div>
       </div>
     </section>

@@ -4,7 +4,7 @@ import { FormEvent, useState } from "react"
 import { fieldClass, labelClass } from "@/components/club/signup-form"
 import { memberAuth } from "@/lib/club"
 
-export function AccountSection({ email }: { email: string }) {
+export function AccountSection() {
   const [result, setResult] = useState<{ ok: boolean; text: string }>()
   const [sending, setSending] = useState(false)
 
@@ -25,13 +25,8 @@ export function AccountSection({ email }: { email: string }) {
   }
 
   return (
-    <section id="akun" className="scroll-mt-24 pt-10">
-      <details className="border-border rounded-2xl border bg-white p-5 sm:p-6">
-        <summary className="text-ink-900 cursor-pointer font-sans text-lg font-extrabold">
-          Akun saya
-        </summary>
-        <p className="text-ink-500 mt-2 font-sans text-sm">Login: {email}</p>
-        <form onSubmit={submit} className="mt-4 grid max-w-md gap-3">
+      <div className="border-border rounded-2xl border bg-white p-5 sm:p-6">
+        <form onSubmit={submit} className="grid max-w-md gap-3">
           <label className={labelClass}>
             Password sekarang
             <input
@@ -70,7 +65,6 @@ export function AccountSection({ email }: { email: string }) {
             </p>
           )}
         </form>
-      </details>
-    </section>
+      </div>
   )
 }

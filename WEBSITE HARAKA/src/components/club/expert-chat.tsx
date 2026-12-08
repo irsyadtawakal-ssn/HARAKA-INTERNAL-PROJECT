@@ -1,8 +1,8 @@
 "use client"
 
 import { FormEvent, useEffect, useRef, useState } from "react"
+import { EXPERT_NAME, useClub } from "@/components/club/member-context"
 import { fieldClass } from "@/components/club/signup-form"
-import { Member } from "@/lib/club"
 
 const CHIPS = [
   "Berapa biaya BPOM?",
@@ -12,58 +12,30 @@ const CHIPS = [
   "Produk apa yang lagi laris?",
 ]
 
-const FALLBACK =
-  'Pertanyaan ini aku teruskan ke tim Haraka biar jawabannya pas. Kamu akan dihubungi lewat WhatsApp, atau klik "Minta ditelepon" kalau mau lebih cepat.'
-
-type Message = { from: "rara" | "me"; text: string }
-
-export function RaraChat({ member }: { member: Member }) {
-  const [messages, setMessages] = useState<Message[]>([
-    {
-      from: "rara",
-      text: `Halo ${member.nama.split(" ")[0]}, aku Rara. Mau tanya soal biaya, BPOM, sampel, atau produk yang lagi laris? Tulis saja di bawah.`,
-    },
-  ])
+export function ExpertChat() {
+  const { messages, waiting, ask } = useClub()
   const [input, setInput] = useState("")
-  const [waiting, setWaiting] = useState(false)
   const box = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     box.current?.scrollTo({ top: box.current.scrollHeight })
   }, [messages])
 
-  async function ask(raw: string) {
-    const question = raw.trim()
-    if (!question || waiting) return
+  const send = (text: string) => {
+    if (!text.trim() || waiting) return
     setInput("")
-    setMessages((list) => [...list, { from: "me", text: question }])
-    setWaiting(true)
-
-    let answer = ""
-    try {
-      const res = await fetch("/api/club/rara", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ pertanyaan: question }),
-      })
-      answer = (await res.json()).jawaban ?? ""
-    } catch {
-      answer = ""
-    }
-
-    setWaiting(false)
-    setMessages((list) => [...list, { from: "rara", text: answer || FALLBACK }])
+    void ask(text)
   }
 
   return (
     <div className="border-border overflow-hidden rounded-2xl border bg-white">
       <div className="bg-gold-deep px-5 py-3 font-sans font-extrabold text-white">
-        Rara
-        <small className="text-ink-300 block text-xs font-medium">Asisten AI Haraka Erfi</small>
+        {EXPERT_NAME}
+        <small className="text-ink-300 block text-xs font-medium">Asisten AI</small>
       </div>
       <div
         ref={box}
-        className="bg-cream-100 flex h-80 flex-col gap-2 overflow-y-auto p-4"
+        className="bg-cream-100 flex h-[52dvh] min-h-72 flex-col gap-2 overflow-y-auto p-4"
         aria-live="polite"
       >
         {messages.map((m, i) => (
@@ -78,14 +50,16 @@ export function RaraChat({ member }: { member: Member }) {
             {m.text}
           </div>
         ))}
-        {waiting && <div className="text-ink-500 font-sans text-sm">Rara sedang mengetik...</div>}
+        {waiting && (
+          <div className="text-ink-500 font-sans text-sm">{EXPERT_NAME} sedang mengetik...</div>
+        )}
       </div>
       <div className="flex flex-wrap gap-2 px-4 pt-3">
         {CHIPS.map((chip) => (
           <button
             key={chip}
             type="button"
-            onClick={() => ask(chip)}
+            onClick={() => send(chip)}
             className="border-border text-ink-900 min-h-10 rounded-full border px-3 font-sans text-xs font-semibold"
           >
             {chip}
@@ -96,7 +70,7 @@ export function RaraChat({ member }: { member: Member }) {
         className="flex gap-2 p-4"
         onSubmit={(e: FormEvent) => {
           e.preventDefault()
-          void ask(input)
+          send(input)
         }}
       >
         <input

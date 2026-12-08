@@ -8,8 +8,12 @@ import { currentMemberId } from "@/lib/server/session"
 import { getSettings } from "@/lib/server/settings"
 import { mirrorToSheet } from "@/lib/server/sheet"
 
-// Perantara ke AI Rara yang sudah jalan di misskosmetik (tanpa API key di sini, tanpa urusan CORS).
+// Perantara ke AI yang sudah jalan di misskosmetik (tanpa API key di sini, tanpa urusan CORS).
 const DEFAULT_RARA_URL = "https://misskosmetik.harakaerfi.com/api/chat"
+
+// Ikut menelan sebutan jabatan setelah nama, supaya tidak jadi dobel.
+const EXPERT_NAME = "Pakar Kosmetik Haraka Erfi"
+const PERSONA = /\b(?:Mira|Rara)\b(?:,?\s*(?:si\s+)?pakar kosmetik(?:\s+(?:dari\s+)?Haraka(?:\s+Erfi)?)?)?/gi
 
 async function askAi(question: string) {
   try {
@@ -24,15 +28,15 @@ async function askAi(question: string) {
       signal: AbortSignal.timeout(30_000),
     })
     if (!res.ok) throw new Error(`status ${res.status}`)
-    // Persona di server AI bernama "Mira"; di member area namanya Rara.
+    // Server AI memakai nama personanya sendiri; di member area namanya selalu EXPERT_NAME.
     return (await res.text())
       .split("[[LEAD]]")
       .join("")
-      .replace(/\bMira\b/g, "Rara")
+      .replace(PERSONA, EXPERT_NAME)
       .trim()
       .slice(0, 2000)
   } catch (error) {
-    console.error("[club] Rara tidak menjawab:", (error as Error).message)
+    console.error("[club] AI tidak menjawab:", (error as Error).message)
     return ""
   }
 }

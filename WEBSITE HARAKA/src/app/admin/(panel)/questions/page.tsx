@@ -47,7 +47,7 @@ export default async function QuestionsPage({
   const params = listParams(await searchParams)
   return (
     <>
-      <PageHeader title="Tanya Rara" intro="Pertanyaan yang diajukan member." />
+      <PageHeader title="Tanya Pakar" intro="Pertanyaan member ke Pakar Kosmetik Haraka Erfi." />
       <Filters path={PATH} params={params} placeholder="Nama, nomor, atau pertanyaan" />
       <Suspense key={JSON.stringify(params)} fallback={<Skeleton />}>
         <Rows params={params} />

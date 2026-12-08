@@ -22,7 +22,7 @@ export const PERMISSION_GROUPS = [
       ["requests.update", "Tandai sudah ditangani"],
     ],
   },
-  { group: "Tanya Rara", items: [["questions.view", "Lihat pertanyaan member"]] },
+  { group: "Tanya Pakar", items: [["questions.view", "Lihat pertanyaan member"]] },
   {
     group: "User dashboard",
     items: [

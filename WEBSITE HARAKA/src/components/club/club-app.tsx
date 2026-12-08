@@ -1,10 +1,13 @@
 "use client"
 
-import { FormEvent, useEffect, useState } from "react"
+import { useRouter } from "next/navigation"
+import { FormEvent, ReactNode, useEffect, useState } from "react"
 import { ClubWelcome } from "@/components/club/club-welcome"
-import { MemberArea } from "@/components/club/member-area"
+import { MemberProvider } from "@/components/club/member-context"
 import { PasswordInput } from "@/components/club/password-input"
+import { ClubShell } from "@/components/club/shell"
 import { SignupForm, fieldClass, labelClass } from "@/components/club/signup-form"
+import { ClubSkeleton } from "@/components/club/skeleton"
 import { Member, hasMemberHint, memberAuth, setMemberHint } from "@/lib/club"
 
 const submitClass =
@@ -117,7 +120,16 @@ function AccessForm({
   )
 }
 
-export function ClubApp() {
+export function ClubApp({
+  guestHeader,
+  guestFooter,
+  children,
+}: {
+  guestHeader: ReactNode
+  guestFooter: ReactNode
+  children: ReactNode
+}) {
+  const router = useRouter()
   const [member, setMember] = useState<Member | null>()
   const [mode, setMode] = useState<"daftar" | "masuk" | "lupa" | "reset">("daftar")
   const [token, setToken] = useState("")
@@ -133,15 +145,24 @@ export function ClubApp() {
       return
     }
     const wantsLogin = new URLSearchParams(window.location.search).has("masuk")
-    if (wantsLogin || hasMemberHint()) setMode("masuk")
+    // Membuka menu member tanpa sesi berarti sudah pernah daftar.
+    if (wantsLogin || hasMemberHint() || window.location.pathname !== "/club") setMode("masuk")
     fetch("/api/club/auth")
       .then((res) => res.json())
       .then((data) => setMember(data.member ?? null))
       .catch(() => setMember(null))
   }, [])
 
-  // Selagi sesi diperiksa: bidang kosong, bukan form yang berkedip.
-  if (member === undefined) return <div className="bg-navy min-h-screen" />
+  // Selagi sesi diperiksa: bayangan halaman, bukan form yang berkedip.
+  if (member === undefined) {
+    return (
+      <div className="bg-cream-100 min-h-screen p-4 sm:p-6 lg:p-8">
+        <div className="mx-auto max-w-6xl">
+          <ClubSkeleton />
+        </div>
+      </div>
+    )
+  }
 
   const enter = (next: Member) => {
     setMember(next)
@@ -150,6 +171,9 @@ export function ClubApp() {
 
   if (!member) {
     return (
+      <>
+        {guestHeader}
+        <main>
       <section className="bg-navy relative min-h-screen overflow-clip pt-24 pb-16 lg:pt-32">
         <div aria-hidden className="bg-gold-warm/15 absolute -top-32 -right-24 size-[28rem] rounded-full blur-3xl" />
         <div aria-hidden className="bg-gold-deep/60 absolute -bottom-40 -left-32 size-[32rem] rounded-full blur-3xl" />
@@ -185,18 +209,25 @@ export function ClubApp() {
           </div>
         </div>
       </section>
+        </main>
+        {guestFooter}
+      </>
     )
   }
   return (
-    <MemberArea
+    <MemberProvider
+      key={member.email}
       member={member}
       onChange={setMember}
       onLogout={async () => {
         await memberAuth({ action: "logout" })
         setMode("masuk")
         setMember(null)
+        router.replace("/club")
         window.scrollTo(0, 0)
       }}
-    />
+    >
+      <ClubShell>{children}</ClubShell>
+    </MemberProvider>
   )
 }
