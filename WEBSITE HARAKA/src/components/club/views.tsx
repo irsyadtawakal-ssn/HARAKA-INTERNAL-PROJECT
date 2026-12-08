@@ -30,12 +30,9 @@ import { fieldClass, labelClass } from "@/components/club/signup-form"
 import {
   BPOM_FEE,
   CHECKLIST,
-  DATA_PERIOD,
   HKI_FEE,
-  ORDER_STEPS,
   PRODUCTS,
   SAMPLE_PRICE,
-  TRENDS,
   UNIT_COST,
   memberAction,
   recommendations,
@@ -423,188 +420,10 @@ export function SampleView() {
   )
 }
 
-export function OrderView() {
-  const { member } = useClub()
-  return (
-    <Page title="Progres pesanan">
-      <div className={card}>
-        {member.sampel ? (
-          <ol className="list-decimal space-y-2 pl-5 font-sans text-sm">
-            {ORDER_STEPS.map((step, i) => (
-              <li
-                key={step}
-                className={
-                  i === 0
-                    ? "text-gold-deep font-bold"
-                    : i === 1
-                      ? "text-warning font-bold"
-                      : "text-ink-500"
-                }
-              >
-                {step}
-                {i === 0 && ` (${member.sampel?.kode})`}
-                {i === 1 && ", sekarang"}
-              </li>
-            ))}
-          </ol>
-        ) : (
-          <p className="text-ink-500 font-sans text-sm">
-            Aktif setelah kamu{" "}
-            <Link href="/club/sampel" className="text-gold-deep font-bold underline">
-              pesan sampel
-            </Link>
-            .
-          </p>
-        )}
-      </div>
-    </Page>
-  )
-}
-
 export function ExpertView() {
   return (
     <Page title={EXPERT_NAME} intro="Tanya soal biaya, BPOM, sampel, kemasan, sampai produk yang cocok.">
       <ExpertChat />
-    </Page>
-  )
-}
-
-export function ContactView() {
-  const {
-    meet,
-    setMeet,
-    meetMsg,
-    requestMeeting,
-    callTime,
-    setCallTime,
-    callNo,
-    setCallNo,
-    callMsg,
-    requestCall,
-    busy,
-    chatLink,
-  } = useClub()
-  // Tanggal paling cepat untuk jadwal ketemu: besok.
-  const [tomorrow] = useState(() => new Date(Date.now() + 86_400_000).toLocaleDateString("sv-SE"))
-  return (
-    <Page title="Ngobrol langsung sama tim Haraka" intro="Pilih cara yang paling nyaman buat kamu.">
-      <div className="grid gap-3 xl:grid-cols-3">
-        <div className={card}>
-          <h2 className="text-ink-900 font-sans text-lg font-extrabold">Ajak ketemu</h2>
-          <p className="text-ink-500 mb-3 font-sans text-sm">
-            Kunjungi pabrik di Bekasi, atau meeting online.
-          </p>
-          <label htmlFor="ketemu-tipe" className={labelClass}>
-            Mau ketemu di mana?
-          </label>
-          <select
-            id="ketemu-tipe"
-            value={meet.tipe}
-            onChange={(e) => setMeet({ ...meet, tipe: e.target.value })}
-            className={`${fieldClass} mb-3`}
-          >
-            <option>Kunjungan pabrik (Bekasi)</option>
-            <option>Meeting online (Zoom/Meet)</option>
-          </select>
-          <div className="mb-3 grid grid-cols-2 gap-3">
-            <div>
-              <label htmlFor="ketemu-tgl" className={labelClass}>
-                Tanggal
-              </label>
-              <input
-                id="ketemu-tgl"
-                type="date"
-                min={tomorrow}
-                value={meet.tgl}
-                onChange={(e) => setMeet({ ...meet, tgl: e.target.value })}
-                className={fieldClass}
-              />
-            </div>
-            <div>
-              <label htmlFor="ketemu-jam" className={labelClass}>
-                Jam
-              </label>
-              <select
-                id="ketemu-jam"
-                value={meet.jam}
-                onChange={(e) => setMeet({ ...meet, jam: e.target.value })}
-                className={fieldClass}
-              >
-                {["09.00", "10.00", "11.00", "13.00", "14.00", "15.00", "16.00"].map((j) => (
-                  <option key={j}>{j}</option>
-                ))}
-              </select>
-            </div>
-          </div>
-          <button type="button" className={button} disabled={busy} onClick={requestMeeting}>
-            Ajukan jadwal ketemu
-          </button>
-          <Message msg={meetMsg} />
-        </div>
-
-        <div id="telp" className={`${card} scroll-mt-24`}>
-          <h2 className="text-ink-900 font-sans text-lg font-extrabold">Minta ditelepon</h2>
-          <p className="text-ink-500 mb-3 font-sans text-sm">Tim kami yang telepon kamu.</p>
-          <label htmlFor="telp-waktu" className={labelClass}>
-            Enaknya ditelepon kapan?
-          </label>
-          <select
-            id="telp-waktu"
-            value={callTime}
-            onChange={(e) => setCallTime(e.target.value)}
-            className={`${fieldClass} mb-3`}
-          >
-            {["Secepatnya", "Pagi (09.00–12.00)", "Siang (13.00–15.00)", "Sore (15.00–17.00)"].map(
-              (w) => (
-                <option key={w}>{w}</option>
-              ),
-            )}
-          </select>
-          <label htmlFor="telp-no" className={labelClass}>
-            Nomor yang bisa ditelepon
-          </label>
-          <input
-            id="telp-no"
-            type="tel"
-            inputMode="tel"
-            value={callNo}
-            onChange={(e) => setCallNo(e.target.value)}
-            className={`${fieldClass} mb-3`}
-          />
-          <button type="button" className={button} disabled={busy} onClick={requestCall}>
-            Minta ditelepon
-          </button>
-          <Message msg={callMsg} />
-        </div>
-
-        <div className={card}>
-          <h2 className="text-ink-900 font-sans text-lg font-extrabold">Chat sekarang</h2>
-          <p className="text-ink-500 mb-3 font-sans text-sm">
-            Langsung ngobrol lewat WhatsApp, datamu sudah ikut tertulis di pesan.
-          </p>
-          <a href={chatLink} target="_blank" rel="noopener noreferrer" className={button}>
-            Buka WhatsApp
-          </a>
-        </div>
-      </div>
-    </Page>
-  )
-}
-
-export function TrendsView() {
-  return (
-    <Page
-      title="Produk skincare yang lagi laris"
-      intro={`Data TikTok Shop Indonesia, ${DATA_PERIOD} (KaloData). Diperbarui tiap bulan.`}
-    >
-      <div className="grid gap-3 sm:grid-cols-2">
-        {TRENDS.map(([head, text]) => (
-          <div key={head} className={card}>
-            <b className="text-gold-deep block font-sans text-xl">{head}</b>
-            <span className="text-ink-700 font-sans text-sm">{text}</span>
-          </div>
-        ))}
-      </div>
     </Page>
   )
 }
