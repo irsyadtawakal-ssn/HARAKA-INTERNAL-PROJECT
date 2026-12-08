@@ -1,5 +1,5 @@
-import { OrderView } from "@/components/club/views"
+import { OrderProgress } from "@/components/club/order-progress"
 
 export default function Page() {
-  return <OrderView />
+  return <OrderProgress />
 }
