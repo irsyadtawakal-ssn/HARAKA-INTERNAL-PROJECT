@@ -75,12 +75,7 @@ export default function Home() {
         <header className="reveal flex flex-col rounded-[1.75rem] border border-sky-300/15 bg-gradient-to-br from-navy-700/60 to-navy-900/80 shadow-[inset_0_1px_0_rgb(255_255_255/0.06),0_20px_50px_-24px_rgb(0_0_0/0.8)] backdrop-blur-md items-center gap-4 px-6 py-6 text-center sm:flex-row sm:gap-6 sm:px-8 sm:text-left">
           <h1 className="sr-only">Portal Clorismen</h1>
           <Logo size="lg" className="shrink-0" />
-          <div aria-hidden className="hidden h-12 w-px bg-white/10 sm:block" />
-          <div className="flex-1">
-            <p className="font-display text-lg font-bold text-white sm:text-xl">Selamat datang di Portal Clorismen</p>
-            <p className="mt-1 text-sm text-slate-400">Pilih aplikasi yang ingin Anda buka.</p>
-          </div>
-          <Clock className="text-center sm:text-right" />
+          <Clock className="text-center sm:ml-auto sm:text-right" />
         </header>
 
         {/* Kartu: di HP satu baris ramping, di desktop grid ringkas dengan ukuran sama */}
