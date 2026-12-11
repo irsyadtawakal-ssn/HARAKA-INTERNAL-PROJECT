@@ -118,7 +118,7 @@ export default function Home() {
                   <p className={`mt-4 text-[0.65rem] font-semibold uppercase tracking-[0.18em] ${d.eyebrowColor}`}>{d.eyebrow}</p>
                   <h2 className="mt-1 font-display text-lg font-bold leading-tight text-white">{d.title}</h2>
                   <p className="mt-1.5 text-[0.8rem] leading-relaxed text-slate-400">{d.description}</p>
-                  <p className="mt-auto break-all pt-4 font-mono text-[0.65rem] text-slate-500">
+                  <p className="mt-auto overflow-hidden text-ellipsis whitespace-nowrap pt-4 font-mono text-[0.6rem] tracking-tight text-slate-500">
                     <span className="pulse-dot mr-1.5 inline-block size-1.5 rounded-full bg-emerald-400 align-middle" />
                     {d.domain}
                   </p>
