@@ -28,9 +28,9 @@ const DESTINATIONS: Destination[] = [
   {
     href: "https://automation.clorismen.co.id/",
     domain: "automation.clorismen.co.id",
-    eyebrow: "Otomasi",
-    title: "Automation",
-    description: "Alur kerja otomatis, penjadwalan, dan bot yang bekerja 24 jam tanpa perlu diawasi.",
+    eyebrow: "Office AI",
+    title: "Office AI Automation",
+    description: "Asisten AI kantor dan alur kerja otomatis yang bekerja 24 jam tanpa perlu diawasi.",
     icon: Workflow,
     tile: "from-cyan-300 to-teal-600 shadow-[0_10px_40px_-12px_rgb(34_211_238/0.9)]",
     eyebrowColor: "text-cyan-300/80",
@@ -69,27 +69,42 @@ export default function Home() {
       </div>
 
       {/* Header */}
-      <header className="reveal mx-auto flex w-full max-w-6xl items-center justify-between px-5 pt-6 sm:px-8 sm:pt-8">
+      <header className="reveal mx-auto flex w-full max-w-6xl flex-col items-center gap-4 px-5 pt-12 text-center sm:px-8 sm:pt-16">
+        <h1 className="sr-only">Portal Clorismen</h1>
+        <Logo size="lg" />
         <div className="flex items-center gap-3">
-          <Logo />
-          <span className="hidden rounded-full border border-sky-300/20 bg-sky-400/10 px-2.5 py-1 text-[0.68rem] font-medium tracking-wide text-sky-200 sm:inline">
+          <span className="rounded-full border border-sky-300/20 bg-sky-400/10 px-2.5 py-1 text-[0.68rem] font-medium tracking-wide text-sky-200">
             Portal Internal
           </span>
+          <Clock className="text-left" />
         </div>
-        <Clock />
       </header>
 
-      <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col justify-center px-5 py-12 sm:px-8">
-        <h1 className="sr-only">Portal Clorismen</h1>
-
-        {/* Tiga kartu dengan ukuran sama */}
-        <section className="grid auto-rows-fr gap-5 md:grid-cols-3">
+      <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col justify-center px-5 py-10 sm:px-8 sm:py-12">
+        {/* Tiga kartu dengan ukuran sama: di HP ramping memanjang, di desktop tiga kolom */}
+        <section className="grid auto-rows-fr grid-cols-1 gap-3 md:grid-cols-3 md:gap-5">
           {DESTINATIONS.map((d, i) => {
             const Icon = d.icon;
             const key = String(i + 1);
             return (
               <PortalCard key={d.href} href={d.href} shortcut={key} label={d.title} style={{ ["--d" as string]: `${120 + i * 100}ms` }}>
-                <div className="flex flex-1 flex-col p-6 sm:p-7">
+                {/* HP: satu baris ramping */}
+                <div className="flex flex-1 items-center gap-4 p-4 md:hidden">
+                  <div className={`grid size-11 shrink-0 place-items-center rounded-xl bg-gradient-to-br text-white ${d.tile}`}>
+                    <Icon className="size-5" strokeWidth={1.8} />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <p className={`text-[0.6rem] font-semibold uppercase tracking-[0.18em] ${d.eyebrowColor}`}>{d.eyebrow}</p>
+                    <h2 className="truncate font-display text-base font-bold leading-snug text-white">{d.title}</h2>
+                    <p className="truncate font-mono text-[0.68rem] text-slate-400">{d.domain}</p>
+                  </div>
+                  <span className="arrow grid size-9 shrink-0 place-items-center rounded-full border border-white/10 bg-white/5 text-sky-200">
+                    <ArrowUpRight className="size-4" strokeWidth={2} />
+                  </span>
+                </div>
+
+                {/* Desktop: kartu penuh */}
+                <div className="hidden flex-1 flex-col p-7 md:flex">
                   <div className="flex items-start justify-between gap-4">
                     <div className={`icon-tile grid size-14 place-items-center rounded-2xl bg-gradient-to-br text-white ${d.tile}`}>
                       <Icon className="size-7" strokeWidth={1.8} />

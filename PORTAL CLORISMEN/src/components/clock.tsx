@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 
 const TZ = "Asia/Jakarta";
 
-export function Clock() {
+export function Clock({ className = "text-right" }: { className?: string }) {
   const [now, setNow] = useState<Date | null>(null);
   useEffect(() => {
     setNow(new Date());
@@ -20,7 +20,7 @@ export function Clock() {
     : " ";
 
   return (
-    <div className="text-right leading-tight" aria-live="off">
+    <div className={`leading-tight ${className}`} aria-live="off">
       <div className="font-display text-sm font-medium tabular-nums text-white">
         {time} <span className="text-sky-300/70">WIB</span>
       </div>
