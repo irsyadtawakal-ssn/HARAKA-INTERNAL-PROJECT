@@ -1,8 +1,8 @@
 export function Logo({ size = "md", className = "" }: { size?: "md" | "lg"; className?: string }) {
-  const word = size === "lg" ? "text-5xl sm:text-6xl" : "text-2xl";
+  const word = size === "lg" ? "text-4xl sm:text-5xl" : "text-2xl";
   const badge =
     size === "lg"
-      ? "rounded-lg px-2.5 py-1 text-sm sm:text-base tracking-[0.2em]"
+      ? "rounded-lg px-2 py-1 text-xs sm:text-sm tracking-[0.2em]"
       : "rounded-md px-1.5 py-0.5 text-[0.62rem] tracking-[0.18em]";
   return (
     <span className={`inline-flex items-center gap-3 font-display text-white select-none ${className}`} aria-label="Clorismen">
