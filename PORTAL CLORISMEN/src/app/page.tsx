@@ -89,13 +89,13 @@ export default function Home() {
             return (
               <PortalCard key={d.href} href={d.href} shortcut={key} label={d.title} style={{ ["--d" as string]: `${120 + i * 100}ms` }}>
                 {/* HP: satu baris ramping */}
-                <div className="flex flex-1 items-center gap-4 p-4 md:hidden">
-                  <div className={`grid size-11 shrink-0 place-items-center rounded-xl bg-gradient-to-br text-white ${d.tile}`}>
+                <div className="flex flex-1 items-center gap-3 px-3.5 py-4 md:hidden">
+                  <div className={`grid size-10 shrink-0 place-items-center rounded-xl bg-gradient-to-br text-white ${d.tile}`}>
                     <Icon className="size-5" strokeWidth={1.8} />
                   </div>
                   <div className="min-w-0 flex-1">
                     <p className={`text-[0.6rem] font-semibold uppercase tracking-[0.18em] ${d.eyebrowColor}`}>{d.eyebrow}</p>
-                    <h2 className="truncate font-display text-base font-bold leading-snug text-white">{d.title}</h2>
+                    <h2 className="font-display text-[0.95rem] font-bold leading-tight text-white">{d.title}</h2>
                     <p className="truncate font-mono text-[0.68rem] text-slate-400">{d.domain}</p>
                   </div>
                   <span className="arrow grid size-9 shrink-0 place-items-center rounded-full border border-white/10 bg-white/5 text-sky-200">
