@@ -16,6 +16,16 @@ type Destination = {
 
 const DESTINATIONS: Destination[] = [
   {
+    href: "https://absensi.clorismen.co.id",
+    domain: "absensi.clorismen.co.id",
+    eyebrow: "Kepegawaian",
+    title: "Absensi",
+    description: "Absen dengan wajah dan GPS, plus cuti, izin, dan sakit.",
+    icon: ScanFace,
+    tile: "from-emerald-400 to-emerald-700 shadow-[0_8px_30px_-10px_rgb(52_211_153/0.9)]",
+    eyebrowColor: "text-emerald-300/80",
+  },
+  {
     href: "https://dashboard-panel.clorismen.co.id",
     domain: "dashboard-panel.clorismen.co.id",
     eyebrow: "Operasional",
@@ -44,16 +54,6 @@ const DESTINATIONS: Destination[] = [
     icon: ShoppingBag,
     tile: "from-indigo-400 to-blue-700 shadow-[0_8px_30px_-10px_rgb(99_102_241/0.9)]",
     eyebrowColor: "text-indigo-300/80",
-  },
-  {
-    href: "https://absensi.clorismen.co.id",
-    domain: "absensi.clorismen.co.id",
-    eyebrow: "Kepegawaian",
-    title: "Absensi",
-    description: "Absen dengan wajah dan GPS, plus cuti, izin, dan sakit.",
-    icon: ScanFace,
-    tile: "from-emerald-400 to-emerald-700 shadow-[0_8px_30px_-10px_rgb(52_211_153/0.9)]",
-    eyebrowColor: "text-emerald-300/80",
   },
 ];
 
