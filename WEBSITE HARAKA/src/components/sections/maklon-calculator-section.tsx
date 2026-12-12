@@ -6,7 +6,6 @@ import { motion } from "motion/react"
 import {
   AlertTriangle,
   ArrowRight,
-  Bot,
   Calculator,
   Check,
   TrendingUp,
@@ -565,13 +564,16 @@ export function MaklonCalculatorSection() {
               )}
 
               <a
-                href="https://misskosmetik.harakaerfi.com"
+                href={waUrl}
                 target="_blank"
                 rel="noopener noreferrer"
+                onClick={() => trackWhatsAppClick("simulasi-harga")}
                 className="bg-gold-deep hover:bg-navy border-gold-deep/20 group flex h-13 w-full items-center justify-center gap-2 rounded-xl border font-sans text-sm font-bold text-white shadow-md transition-all duration-200 sm:text-base"
               >
-                <Bot className="text-gold-warm h-4 w-4" />
-                Diskusikan dengan Pakar Kosmetik Haraka Erfi
+                <svg viewBox="0 0 24 24" aria-hidden="true" className="text-gold-warm h-4 w-4 fill-current">
+                  <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946C.06 5.348 5.397.01 12.008.01c3.202.001 6.212 1.246 8.477 3.514 2.266 2.268 3.507 5.28 3.505 8.484-.004 6.657-5.34 11.997-11.953 11.997-2.005-.001-3.973-.502-5.724-1.458L0 24zm6.59-4.846c1.6.95 3.188 1.449 4.825 1.451 5.436 0 9.86-4.37 9.864-9.799.002-2.63-1.023-5.101-2.885-6.97C16.328 1.971 13.881 1.04 11.29 1.04c-5.408 0-9.803 4.364-9.807 9.795-.001 1.83.49 3.61 1.424 5.16l-.971 3.546 3.65-.947zm11.022-7.14c-.305-.152-1.803-.89-2.08-.99-.278-.101-.48-.152-.68.152-.2.303-.775.99-.95 1.189-.175.199-.35.224-.655.073-1.2-.6-2.083-1.03-2.923-2.47-.22-.38.22-.353.63-1.17.075-.152.038-.285-.019-.387-.057-.102-.48-1.157-.657-1.584-.173-.417-.365-.36-.5-.367-.13-.006-.279-.007-.428-.007-.15 0-.395.056-.602.285-.207.23-.79.773-.79 1.884 0 1.11.807 2.183.92 2.336.113.152 1.587 2.424 3.844 3.4c.537.232.957.37 1.283.474.54.172 1.03.147 1.416.09.43-.064 1.802-.738 2.053-1.452.25-.713.25-1.325.175-1.452-.075-.127-.278-.203-.583-.355z" />
+                </svg>
+                Diskusikan via WhatsApp
                 <ArrowRight className="text-gold-warm h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
               </a>
             </div>
